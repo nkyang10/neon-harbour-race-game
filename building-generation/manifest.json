@@ -1,0 +1,160 @@
+{
+  "generator": "Original deterministic architectural art + local ComfyUI image finishing",
+  "server": "http://192.168.1.162:8188",
+  "text_to_image": "unavailable: no installed compatible checkpoint/diffusion model",
+  "cloud_nodes_used": false,
+  "references": [
+    "https://unsplash.com/photos/colorful-residential-buildings-in-hong-kong-uf5c3K8PUo4",
+    "https://unsplash.com/photos/dense-apartment-buildings-in-hong-kong-vuw4Jdq1-PQ",
+    "https://www.discoverhongkong.com/eng/arts/discover-hong-kong-iconic-neon-signs.html"
+  ],
+  "variants": [
+    {
+      "id": "01",
+      "seed": 41027,
+      "source": "building-generation/source/hong_kong_facade_01_source.png",
+      "color": "public/assets/realistic/city/hong_kong_facade_01_seamless.png",
+      "roughness": "public/assets/realistic/city/hong_kong_facade_01_roughness.png",
+      "bump": "public/assets/realistic/city/hong_kong_facade_01_bump.png",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "data_dimensions": [
+        512,
+        512
+      ],
+      "design": "weathered concrete, irregular windows, balconies, AC units, pipes, shopfronts, restrained neon",
+      "comfyui": {
+        "prompt_id": "f51952c8-4100-4cc2-88bd-6d024e13a040",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "f51952c8-4100-4cc2-88bd-6d024e13a040",
+                "timestamp": 1798195198084
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "f51952c8-4100-4cc2-88bd-6d024e13a040",
+                "timestamp": 1798195198116
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "f51952c8-4100-4cc2-88bd-6d024e13a040",
+                "timestamp": 1798195198994
+              }
+            ]
+          ]
+        },
+        "node_errors": {}
+      }
+    },
+    {
+      "id": "02",
+      "seed": 82131,
+      "source": "building-generation/source/hong_kong_facade_02_source.png",
+      "color": "public/assets/realistic/city/hong_kong_facade_02_seamless.png",
+      "roughness": "public/assets/realistic/city/hong_kong_facade_02_roughness.png",
+      "bump": "public/assets/realistic/city/hong_kong_facade_02_bump.png",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "data_dimensions": [
+        512,
+        512
+      ],
+      "design": "weathered concrete, irregular windows, balconies, AC units, pipes, shopfronts, restrained neon",
+      "comfyui": {
+        "prompt_id": "324ed123-a3f0-4e4f-94b9-1a899bb82bc4",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "324ed123-a3f0-4e4f-94b9-1a899bb82bc4",
+                "timestamp": 1798195200541
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "324ed123-a3f0-4e4f-94b9-1a899bb82bc4",
+                "timestamp": 1798195200546
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "324ed123-a3f0-4e4f-94b9-1a899bb82bc4",
+                "timestamp": 1798195200704
+              }
+            ]
+          ]
+        },
+        "node_errors": {}
+      }
+    },
+    {
+      "id": "03",
+      "seed": 129037,
+      "source": "building-generation/source/hong_kong_facade_03_source.png",
+      "color": "public/assets/realistic/city/hong_kong_facade_03_seamless.png",
+      "roughness": "public/assets/realistic/city/hong_kong_facade_03_roughness.png",
+      "bump": "public/assets/realistic/city/hong_kong_facade_03_bump.png",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "data_dimensions": [
+        512,
+        512
+      ],
+      "design": "weathered concrete, irregular windows, balconies, AC units, pipes, shopfronts, restrained neon",
+      "comfyui": {
+        "prompt_id": "cfa59744-fa9f-4f70-8f42-0e72f815e140",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "cfa59744-fa9f-4f70-8f42-0e72f815e140",
+                "timestamp": 1798195202450
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "cfa59744-fa9f-4f70-8f42-0e72f815e140",
+                "timestamp": 1798195202454
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "cfa59744-fa9f-4f70-8f42-0e72f815e140",
+                "timestamp": 1798195202581
+              }
+            ]
+          ]
+        },
+        "node_errors": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,372 @@
+{
+  "server": "http://192.168.1.162:8188",
+  "assets": {
+    "neon_lantern": {
+      "reference": {
+        "prompt": "Photorealistic studio product shot of one generic Hong Kong-style neon street lantern post, entire object fully visible and centered, dark metal post with one warm glowing red lantern and a subtle cyan neon accent strip, plain uniform charcoal seamless background, soft even studio lighting, clean isolated object, no environment, no people, no text, no letters, no numbers, no logos, no brand marks, no watermark",
+        "negative_prompt": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background, deformed, extra wheels, duplicate wheels, malformed body, malformed windows",
+        "seed": 824678,
+        "steps": 8,
+        "cfg": 2.0,
+        "width": 1024,
+        "height": 1024,
+        "prompt_id": "7a785793-64cc-4dbc-982d-dd7725fab008",
+        "node_errors": {},
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "7a785793-64cc-4dbc-982d-dd7725fab008",
+                "timestamp": 1798170181638
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "7a785793-64cc-4dbc-982d-dd7725fab008",
+                "timestamp": 1798170181638
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "7a785793-64cc-4dbc-982d-dd7725fab008",
+                "timestamp": 1798170187731
+              }
+            ]
+          ]
+        },
+        "outputs": {
+          "10": {
+            "images": [
+              {
+                "filename": "neon_lantern_reference_00001_.png",
+                "subfolder": "",
+                "type": "output",
+                "metadata": {
+                  "kind": "image",
+                  "width": 1024,
+                  "height": 1024
+                },
+                "id": "9823786a-6477-403d-9529-de8202f7e700"
+              }
+            ]
+          }
+        },
+        "source_output": {
+          "filename": "neon_lantern_reference_00001_.png",
+          "subfolder": "",
+          "type": "output",
+          "bytes": 781194
+        },
+        "file": "public/assets/realistic/city/props/neon_lantern_reference.png",
+        "bytes": 781194,
+        "workflow": {
+          "1": {
+            "class_type": "UNETLoader",
+            "inputs": {
+              "unet_name": "z_image_turbo_int8_convrot.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          "2": {
+            "class_type": "ModelSamplingAuraFlow",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "shift": 3.0
+            }
+          },
+          "3": {
+            "class_type": "CLIPLoader",
+            "inputs": {
+              "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+              "type": "qwen_image",
+              "device": "default"
+            }
+          },
+          "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "Photorealistic studio product shot of one generic Hong Kong-style neon street lantern post, entire object fully visible and centered, dark metal post with one warm glowing red lantern and a subtle cyan neon accent strip, plain uniform charcoal seamless background, soft even studio lighting, clean isolated object, no environment, no people, no text, no letters, no numbers, no logos, no brand marks, no watermark",
+              "clip": [
+                "3",
+                0
+              ]
+            }
+          },
+          "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background, deformed, extra wheels, duplicate wheels, malformed body, malformed windows",
+              "clip": [
+                "3",
+                0
+              ]
+            }
+          },
+          "6": {
+            "class_type": "VAELoader",
+            "inputs": {
+              "vae_name": "ae.safetensors"
+            }
+          },
+          "7": {
+            "class_type": "EmptySD3LatentImage",
+            "inputs": {
+              "width": 1024,
+              "height": 1024,
+              "batch_size": 1
+            }
+          },
+          "8": {
+            "class_type": "KSampler",
+            "inputs": {
+              "seed": 824678,
+              "steps": 8,
+              "cfg": 2.0,
+              "sampler_name": "res_multistep",
+              "scheduler": "simple",
+              "denoise": 1.0,
+              "model": [
+                "2",
+                0
+              ],
+              "positive": [
+                "4",
+                0
+              ],
+              "negative": [
+                "5",
+                0
+              ],
+              "latent_image": [
+                "7",
+                0
+              ]
+            }
+          },
+          "9": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "8",
+                0
+              ],
+              "vae": [
+                "6",
+                0
+              ]
+            }
+          },
+          "10": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "9",
+                0
+              ],
+              "filename_prefix": "neon_lantern_reference"
+            }
+          }
+        }
+      },
+      "mesh": {
+        "image_upload": {
+          "name": "neon_lantern_reference.png",
+          "subfolder": "city_prop_3d",
+          "type": "input",
+          "asset": {
+            "id": "ab8150a0-e01b-4286-8f47-1b5ea801b8f9",
+            "name": "neon_lantern_reference.png",
+            "asset_hash": "blake3:23e0825efb937b277b1ed832261254dd459bab2be912b81a17eb0bf141ccbdcf",
+            "size": 781194,
+            "mime_type": "image/png",
+            "tags": [
+              "input",
+              "uploaded"
+            ],
+            "preview_url": "/api/view?type=input&filename=neon_lantern_reference.png&subfolder=city_prop_3d"
+          }
+        },
+        "image_name": "city_prop_3d/neon_lantern_reference.png",
+        "prompt_id": "d1905427-2bde-4201-abcd-1a3fc78fff30",
+        "node_errors": {},
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "d1905427-2bde-4201-abcd-1a3fc78fff30",
+                "timestamp": 1798170190156
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "d1905427-2bde-4201-abcd-1a3fc78fff30",
+                "timestamp": 1798170190166
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "d1905427-2bde-4201-abcd-1a3fc78fff30",
+                "timestamp": 1798170224074
+              }
+            ]
+          ]
+        },
+        "outputs": {
+          "6": {
+            "3d": [
+              {
+                "filename": "neon_lantern_00001_.glb",
+                "subfolder": "",
+                "type": "output",
+                "id": "1c4036a9-db22-469c-8925-f3cd59c1de54"
+              }
+            ]
+          }
+        },
+        "source_output": {
+          "filename": "neon_lantern_00001_.glb",
+          "subfolder": "",
+          "type": "output",
+          "bytes": 960892
+        },
+        "file": "public/models/city/neon_lantern.glb",
+        "bytes": 960892,
+        "glb_validation": {
+          "bytes": 960892,
+          "version": 2,
+          "chunks": [
+            {
+              "type": "JSON",
+              "bytes": 1008
+            },
+            {
+              "type": "BIN\u0000",
+              "bytes": 959856
+            }
+          ],
+          "asset": {
+            "version": "2.0",
+            "generator": "https://github.com/mikedh/trimesh"
+          },
+          "meshes": 1,
+          "nodes": 1,
+          "accessors": 3,
+          "buffer_views": 3,
+          "vertices": 19994,
+          "triangles": 40000,
+          "materials": 0,
+          "textures": 0,
+          "images": 0,
+          "position_bounds": {
+            "min": [
+              -0.996404767036438,
+              -0.8007397651672363,
+              -0.9961221814155579
+            ],
+            "max": [
+              0.9570602774620056,
+              0.7537011504173279,
+              0.9569755792617798
+            ]
+          }
+        },
+        "workflow": {
+          "1": {
+            "class_type": "LoadImage",
+            "inputs": {
+              "image": "city_prop_3d/neon_lantern_reference.png"
+            }
+          },
+          "2": {
+            "class_type": "Hy3D21MeshGenerator",
+            "inputs": {
+              "model": "hunyuan3D-dit-v2-1-fp16.ckpt",
+              "image": [
+                "1",
+                0
+              ],
+              "steps": 20,
+              "guidance_scale": 5.0,
+              "seed": 824678,
+              "attention_mode": "sdpa"
+            }
+          },
+          "3": {
+            "class_type": "Hy3D21VAELoader",
+            "inputs": {
+              "model_name": "Hunyuan3D-vae-v2-1-fp16.ckpt"
+            }
+          },
+          "4": {
+            "class_type": "Hy3D21VAEDecode",
+            "inputs": {
+              "vae": [
+                "3",
+                0
+              ],
+              "latents": [
+                "2",
+                0
+              ],
+              "box_v": 1.01,
+              "octree_resolution": 256,
+              "num_chunks": 8000,
+              "mc_level": 0.0,
+              "mc_algo": "mc",
+              "enable_flash_vdm": true,
+              "force_offload": false
+            }
+          },
+          "5": {
+            "class_type": "Hy3D21PostprocessMesh",
+            "inputs": {
+              "trimesh": [
+                "4",
+                0
+              ],
+              "remove_floaters": true,
+              "remove_degenerate_faces": true,
+              "reduce_faces": true,
+              "max_facenum": 40000,
+              "smooth_normals": true
+            }
+          },
+          "6": {
+            "class_type": "Hy3D21ExportMesh",
+            "inputs": {
+              "trimesh": [
+                "5",
+                0
+              ],
+              "filename_prefix": "neon_lantern",
+              "file_format": "glb"
+            }
+          }
+        },
+        "settings": {
+          "steps": 20,
+          "guidance_scale": 5.0,
+          "seed": 824678,
+          "octree_resolution": 256,
+          "max_facenum": 40000
+        }
+      }
+    }
+  },
+  "failures": []
+}

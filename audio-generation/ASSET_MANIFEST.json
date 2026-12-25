@@ -1,0 +1,221 @@
+{
+  "project": "Neon Harbour",
+  "target": "professional game audio suite",
+  "sample_rate": 44100,
+  "channels": 2,
+  "assets": [
+    {
+      "id": "music_menu",
+      "category": "music",
+      "service": "comfyui",
+      "seconds": 60,
+      "loop": true,
+      "prompt": "Cinematic Hong Kong synthwave menu theme, dark neon night city, analog synth arpeggios, deep sub bass, restrained drums, atmospheric rain, seamless loop, professional racing game soundtrack, no vocals"
+    },
+    {
+      "id": "music_race_night",
+      "category": "music",
+      "service": "comfyui",
+      "seconds": 60,
+      "loop": true,
+      "prompt": "High energy neon synthwave racing soundtrack, 128 BPM, driving bass, punchy electronic drums, bright arpeggios, cinematic Hong Kong night, seamless loop, professional AAA racing game music, no vocals"
+    },
+    {
+      "id": "music_race_day",
+      "category": "music",
+      "service": "comfyui",
+      "seconds": 60,
+      "loop": true,
+      "prompt": "Bright upbeat coastal electronic racing soundtrack, 124 BPM, crisp drums, warm analog synths, open airy atmosphere, Causeway daytime, seamless loop, professional racing game music, no vocals"
+    },
+    {
+      "id": "music_results",
+      "category": "music",
+      "service": "comfyui",
+      "seconds": 30,
+      "loop": true,
+      "prompt": "Premium cinematic results screen ambience, relaxed synth pads, subtle pulsing bass, neon city glow, polished racing game outro loop, no vocals"
+    },
+    {
+      "id": "ambience_harbour_night",
+      "category": "ambience",
+      "service": "comfyui-mmaudio",
+      "seconds": 10.06,
+      "loop": true,
+      "prompt": "Immersive Hong Kong harbour night ambience, distant traffic, soft rain on asphalt, occasional city siren, neon urban atmosphere, seamless loop, stereo, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "ambience_causeway_day",
+      "category": "ambience",
+      "service": "comfyui-mmaudio",
+      "seconds": 10.06,
+      "loop": true,
+      "prompt": "Immersive coastal causeway daytime ambience, ocean waves, sea wind, distant traffic and gulls, open bright environment, seamless loop, stereo, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "ambience_central_night",
+      "category": "ambience",
+      "service": "comfyui-mmaudio",
+      "seconds": 10.06,
+      "loop": true,
+      "prompt": "Dense central Hong Kong night street ambience, distant traffic, city hum, occasional siren, realistic urban racing environment, seamless loop, stereo, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "engine_low",
+      "category": "vehicle",
+      "service": "comfyui-mmaudio",
+      "seconds": 7.445714,
+      "loop": true,
+      "prompt": "Sports car engine idle and low-rpm running, deep V6 rumble, steady revs around 2000 rpm, interior close recording, mechanical exhaust resonance, slight turbo spool, natural dynamics, seamless loop, no music, no voice, no road noise",
+      "prompt_id": "d5251f3f-2345-483a-8957-61fdbf25287d",
+      "source": "audio-generation/raw/mmaudio/engine_low_00002.mp3",
+      "postprocess": "0.6s edge crossfade for seamless looping; stereo 44.1 kHz"
+    },
+    {
+      "id": "engine_high",
+      "category": "vehicle",
+      "service": "comfyui-mmaudio",
+      "seconds": 7.445714,
+      "loop": true,
+      "prompt": "Racing car engine at high rpm, aggressive redline pulls from 5000 to 8000 rpm, sharp intake roar, turbo blow-off between pulls, motorsport close recording, metallic exhaust bite, natural dynamics, no music, no voice, no road noise",
+      "prompt_id": "bbdfdb07-9968-4143-b325-c9711212610f",
+      "source": "audio-generation/raw/mmaudio/engine_high_00002.mp3",
+      "postprocess": "0.6s edge crossfade for seamless looping; stereo 44.1 kHz"
+    },
+    {
+      "id": "tire_skid",
+      "category": "sfx",
+      "service": "comfyui-mmaudio",
+      "seconds": 3.06,
+      "loop": true,
+      "prompt": "Realistic racing tire skid on wet asphalt, continuous rubber squeal and gravel texture, seamless loop, close stereo recording, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "tire_roll",
+      "category": "sfx",
+      "service": "comfyui-mmaudio",
+      "seconds": 4.05,
+      "loop": true,
+      "prompt": "Realistic racing tires rolling over wet city asphalt, continuous road texture, subtle suspension movement, seamless loop, stereo, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "nitro",
+      "category": "sfx",
+      "service": "comfyui-mmaudio",
+      "seconds": 2.06,
+      "loop": false,
+      "prompt": "Professional racing nitro boost, sharp turbine ignition, pressurized air release, powerful whoosh, clean transient, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "crash",
+      "category": "sfx",
+      "service": "comfyui-mmaudio",
+      "seconds": 2.06,
+      "loop": false,
+      "prompt": "Realistic racing collision impact, metallic body panel crunch, tire scrape, deep low-frequency thud, professional game SFX, no music",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "checkpoint",
+      "category": "ui",
+      "service": "comfyui-mmaudio",
+      "seconds": 1.46,
+      "loop": false,
+      "prompt": "Polished futuristic racing checkpoint confirmation chime, bright clean electronic ping with subtle city reverb, short and precise, no voice",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "lap",
+      "category": "ui",
+      "service": "comfyui-mmaudio",
+      "seconds": 1.46,
+      "loop": false,
+      "prompt": "Professional racing lap complete confirmation sound, ascending electronic chime, crisp and rewarding, short, no voice",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "countdown",
+      "category": "ui",
+      "service": "comfyui-mmaudio",
+      "seconds": 1.25,
+      "loop": false,
+      "prompt": "Racing countdown beep, deep precise electronic tone with short tail, professional broadcast game sound, no voice",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "go",
+      "category": "ui",
+      "service": "comfyui-mmaudio",
+      "seconds": 1.54,
+      "loop": false,
+      "prompt": "Racing start go sound, powerful ascending electronic stinger with engine-like punch, professional broadcast game sound, no voice",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "ui_click",
+      "category": "ui",
+      "service": "comfyui-mmaudio",
+      "seconds": 1.07,
+      "loop": false,
+      "prompt": "Premium futuristic UI button click, short clean electronic tick, subtle neon reverb, no voice",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "finish",
+      "category": "ui",
+      "service": "comfyui-mmaudio",
+      "seconds": 3.06,
+      "loop": false,
+      "prompt": "Professional racing finish line fanfare, cinematic electronic stinger, triumphant but restrained, clean mix, no vocals",
+      "regenerated": "MMAudio large 44k v2 fp16, realistic non-metallic prompts, no image-length override"
+    },
+    {
+      "id": "voice_intro_en",
+      "category": "voice",
+      "service": "canto-tts",
+      "language": "en",
+      "text": "Neon Harbour. Own the night."
+    },
+    {
+      "id": "voice_intro_yue",
+      "category": "voice",
+      "service": "canto-tts",
+      "language": "yue",
+      "text": "\u9713\u8679\u6e2f\u7063\uff0c\u4e3b\u5bb0\u591c\u8272\u3002"
+    },
+    {
+      "id": "voice_go_en",
+      "category": "voice",
+      "service": "canto-tts",
+      "language": "en",
+      "text": "Go!"
+    },
+    {
+      "id": "voice_go_yue",
+      "category": "voice",
+      "service": "canto-tts",
+      "language": "yue",
+      "text": "\u51fa\u767c\uff01"
+    },
+    {
+      "id": "voice_final_lap_en",
+      "category": "voice",
+      "service": "canto-tts",
+      "language": "en",
+      "text": "Final lap. Make it count."
+    },
+    {
+      "id": "voice_new_record_en",
+      "category": "voice",
+      "service": "canto-tts",
+      "language": "en",
+      "text": "New track record."
+    }
+  ]
+}

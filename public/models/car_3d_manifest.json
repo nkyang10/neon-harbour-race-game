@@ -1,0 +1,362 @@
+{
+  "server": "http://192.168.1.162:8188",
+  "reference": {
+    "prompt": "Photorealistic studio product shot of one sleek generic sports car, front three-quarter side view, entire car fully visible and centered, plain uniform light gray seamless background, soft even studio lighting, subtle contact shadow, clean isolated object, no environment, no people, no drivers, no text, no letters, no numbers, no logos, no badges, no brand marks, no watermark",
+    "negative_prompt": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background",
+    "seed": 824675,
+    "steps": 8,
+    "cfg": 2.0,
+    "width": 1024,
+    "height": 1024,
+    "prompt_id": "02dcf11d-8b1b-41a8-ab89-44a68eb37253",
+    "node_errors": {},
+    "history_status": {
+      "status_str": "success",
+      "completed": true,
+      "messages": [
+        [
+          "execution_start",
+          {
+            "prompt_id": "02dcf11d-8b1b-41a8-ab89-44a68eb37253",
+            "timestamp": 1798168504437
+          }
+        ],
+        [
+          "execution_cached",
+          {
+            "nodes": [
+              "1",
+              "2",
+              "3",
+              "6",
+              "7"
+            ],
+            "prompt_id": "02dcf11d-8b1b-41a8-ab89-44a68eb37253",
+            "timestamp": 1798168504437
+          }
+        ],
+        [
+          "execution_success",
+          {
+            "prompt_id": "02dcf11d-8b1b-41a8-ab89-44a68eb37253",
+            "timestamp": 1798168508212
+          }
+        ]
+      ]
+    },
+    "outputs": {
+      "10": {
+        "images": [
+          {
+            "filename": "car_reference_00001_.png",
+            "subfolder": "",
+            "type": "output",
+            "metadata": {
+              "kind": "image",
+              "width": 1024,
+              "height": 1024
+            },
+            "id": "94abdfb4-9cb0-446b-92fe-2cbbd8311ee7"
+          }
+        ]
+      }
+    },
+    "source_output": {
+      "filename": "car_reference_00001_.png",
+      "subfolder": "",
+      "type": "output",
+      "bytes": 627058
+    },
+    "file": "/Users/mark/Developer/ios-race-car-game/public/assets/realistic/car/car_reference.png",
+    "bytes": 627058,
+    "workflow": {
+      "1": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "z_image_turbo_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "2": {
+        "class_type": "ModelSamplingAuraFlow",
+        "inputs": {
+          "model": [
+            "1",
+            0
+          ],
+          "shift": 3.0
+        }
+      },
+      "3": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        }
+      },
+      "4": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "text": "Photorealistic studio product shot of one sleek generic sports car, front three-quarter side view, entire car fully visible and centered, plain uniform light gray seamless background, soft even studio lighting, subtle contact shadow, clean isolated object, no environment, no people, no drivers, no text, no letters, no numbers, no logos, no badges, no brand marks, no watermark",
+          "clip": [
+            "3",
+            0
+          ]
+        }
+      },
+      "5": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "text": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background",
+          "clip": [
+            "3",
+            0
+          ]
+        }
+      },
+      "6": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "ae.safetensors"
+        }
+      },
+      "7": {
+        "class_type": "EmptySD3LatentImage",
+        "inputs": {
+          "width": 1024,
+          "height": 1024,
+          "batch_size": 1
+        }
+      },
+      "8": {
+        "class_type": "KSampler",
+        "inputs": {
+          "seed": 824675,
+          "steps": 8,
+          "cfg": 2.0,
+          "sampler_name": "res_multistep",
+          "scheduler": "simple",
+          "denoise": 1.0,
+          "model": [
+            "2",
+            0
+          ],
+          "positive": [
+            "4",
+            0
+          ],
+          "negative": [
+            "5",
+            0
+          ],
+          "latent_image": [
+            "7",
+            0
+          ]
+        }
+      },
+      "9": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "8",
+            0
+          ],
+          "vae": [
+            "6",
+            0
+          ]
+        }
+      },
+      "10": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "9",
+            0
+          ],
+          "filename_prefix": "car_reference"
+        }
+      }
+    }
+  },
+  "mesh": {
+    "image_upload": {
+      "name": "car_reference.png",
+      "subfolder": "car_3d",
+      "type": "input",
+      "asset": {
+        "id": "bc888ffb-3cb4-4d19-9afc-4cfa9ad81c88",
+        "name": "car_reference.png",
+        "asset_hash": "blake3:e548f97aeff8e81227614c6fe71c128f5b2aebb0ef09b4d5aa72f08d13249e95",
+        "size": 627058,
+        "mime_type": "image/png",
+        "tags": [
+          "input",
+          "uploaded"
+        ],
+        "preview_url": "/api/view?type=input&filename=car_reference.png&subfolder=car_3d"
+      }
+    },
+    "image_name": "car_3d/car_reference.png",
+    "prompt_id": "ba846c8f-49dd-4328-98a4-87c5e8e51db0",
+    "node_errors": {},
+    "history_status": {
+      "status_str": "success",
+      "completed": true,
+      "messages": [
+        [
+          "execution_start",
+          {
+            "prompt_id": "ba846c8f-49dd-4328-98a4-87c5e8e51db0",
+            "timestamp": 1798168517682
+          }
+        ],
+        [
+          "execution_cached",
+          {
+            "nodes": [],
+            "prompt_id": "ba846c8f-49dd-4328-98a4-87c5e8e51db0",
+            "timestamp": 1798168517714
+          }
+        ],
+        [
+          "execution_success",
+          {
+            "prompt_id": "ba846c8f-49dd-4328-98a4-87c5e8e51db0",
+            "timestamp": 1798168611615
+          }
+        ]
+      ]
+    },
+    "outputs": {
+      "6": {
+        "3d": [
+          {
+            "filename": "car_sports_00001_.glb",
+            "subfolder": "",
+            "type": "output",
+            "id": "431521b0-20d9-4ea1-8025-f4f2859e0917"
+          }
+        ]
+      }
+    },
+    "source_output": {
+      "filename": "car_sports_00001_.glb",
+      "subfolder": "",
+      "type": "output",
+      "bytes": 960128
+    },
+    "file": "/Users/mark/Developer/ios-race-car-game/public/models/car_sports.glb",
+    "bytes": 960128,
+    "glb_validation": {
+      "bytes": 960128,
+      "version": 2,
+      "chunks": [
+        {
+          "type": "JSON",
+          "bytes": 1012
+        },
+        {
+          "type": "BIN\u0000",
+          "bytes": 959088
+        }
+      ],
+      "asset": {
+        "version": "2.0",
+        "generator": "https://github.com/mikedh/trimesh"
+      },
+      "meshes": 1,
+      "nodes": 1,
+      "accessors": 3,
+      "buffer_views": 3,
+      "vertices": 19962,
+      "triangles": 40000,
+      "materials": 0,
+      "textures": 0,
+      "images": 0
+    },
+    "workflow": {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "car_3d/car_reference.png"
+        }
+      },
+      "2": {
+        "class_type": "Hy3D21MeshGenerator",
+        "inputs": {
+          "model": "hunyuan3D-dit-v2-1-fp16.ckpt",
+          "image": [
+            "1",
+            0
+          ],
+          "steps": 20,
+          "guidance_scale": 5.0,
+          "seed": 824675,
+          "attention_mode": "sdpa"
+        }
+      },
+      "3": {
+        "class_type": "Hy3D21VAELoader",
+        "inputs": {
+          "model_name": "Hunyuan3D-vae-v2-1-fp16.ckpt"
+        }
+      },
+      "4": {
+        "class_type": "Hy3D21VAEDecode",
+        "inputs": {
+          "vae": [
+            "3",
+            0
+          ],
+          "latents": [
+            "2",
+            0
+          ],
+          "box_v": 1.01,
+          "octree_resolution": 256,
+          "num_chunks": 8000,
+          "mc_level": 0.0,
+          "mc_algo": "mc",
+          "enable_flash_vdm": true,
+          "force_offload": false
+        }
+      },
+      "5": {
+        "class_type": "Hy3D21PostprocessMesh",
+        "inputs": {
+          "trimesh": [
+            "4",
+            0
+          ],
+          "remove_floaters": true,
+          "remove_degenerate_faces": true,
+          "reduce_faces": true,
+          "max_facenum": 40000,
+          "smooth_normals": true
+        }
+      },
+      "6": {
+        "class_type": "Hy3D21ExportMesh",
+        "inputs": {
+          "trimesh": [
+            "5",
+            0
+          ],
+          "filename_prefix": "car_sports",
+          "file_format": "glb"
+        }
+      }
+    },
+    "settings": {
+      "steps": 20,
+      "guidance_scale": 5.0,
+      "seed": 824675,
+      "octree_resolution": 256,
+      "max_facenum": 40000
+    }
+  },
+  "failures": []
+}

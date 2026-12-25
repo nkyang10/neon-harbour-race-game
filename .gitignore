@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+comfyui-output/
+*.log
+.DS_Store
+.derived-data/
+neon-harbour.zip
+ios/App/App/public/
+audio-generation/raw/
+audio-generation/analysis/
+.xcuserdata/

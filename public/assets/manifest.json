@@ -1,0 +1,75 @@
+{
+  "generator": "Local ComfyUI Z-Image Turbo",
+  "server": "http://192.168.1.162:8188",
+  "models": {
+    "unet": "z_image_turbo_int8_convrot.safetensors",
+    "clip": "qwen_3_4b_fp8_mixed.safetensors",
+    "vae": "ae.safetensors"
+  },
+  "assets": [
+    {
+      "file": "neon_hong_kong_key_art.png",
+      "width": 1280,
+      "height": 720,
+      "prompt": "Cinematic wide-angle night game key art of a futuristic street race through dense Hong Kong, a sleek sports car speeding along rain-slick asphalt beneath towering skyscrapers, dense magenta and cyan neon signs, atmospheric haze, dramatic reflections, high detail, no readable text, no logos, no people, space for a game loading interface",
+      "seed": 731942,
+      "steps": 8,
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "comfyui_prompt_id": "7edf943e-5a22-4fc3-8d32-eb3a48a085ed",
+      "postprocess": "none",
+      "bytes": 1135689
+    },
+    {
+      "file": "dark_asphalt_seamless.png",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "Seamless dark asphalt texture for a racing game, top-down flat lay, coarse black and gray aggregate, fine cracks, subtle oil stains and rain-darkened patches, even lighting, tileable game texture, no vehicles, no buildings, no readable text, no logos",
+      "seed": 184207,
+      "steps": 8,
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "comfyui_prompt_id": "0f01f213-3e38-48c0-898e-f9a443cb8271",
+      "postprocess": "mirrored opposite edges; verified seamless",
+      "bytes": 1674218
+    },
+    {
+      "file": "neon_building_facade.png",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "Seamless dark building facade texture for a neon racing game, flat architectural surface, black concrete and metal panels, narrow cyan and magenta neon strips, weathered grime, subtle window shapes, even lighting, tileable game texture, no perspective, no readable text, no logos",
+      "seed": 590113,
+      "steps": 8,
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "comfyui_prompt_id": "66a42d61-a17f-4ee3-9959-ac54fedf1314",
+      "postprocess": "mirrored opposite edges; verified seamless",
+      "bytes": 1672390
+    }
+  ],
+  "realisticSets": [
+    {
+      "name": "car",
+      "manifest": "realistic/car/manifest.json"
+    },
+    {
+      "name": "city",
+      "manifest": "realistic/city/manifest.json"
+    }
+  ],
+  "generated3D": {
+    "car": "../models/car_sports.glb",
+    "traffic": {
+      "sedan": "../models/traffic/sedan.glb",
+      "taxi": "../models/traffic/taxi.glb",
+      "manifest": "../models/traffic/traffic_3d_manifest.json"
+    },
+    "cityProps": {
+      "neonLantern": "../models/city/neon_lantern.glb",
+      "manifest": "../models/city/city_prop_3d_manifest.json"
+    },
+    "manifest": "../models/car_3d_manifest.json"
+  },
+  "failures": [],
+  "regenerate": "python3 scripts/generate_assets.py"
+}

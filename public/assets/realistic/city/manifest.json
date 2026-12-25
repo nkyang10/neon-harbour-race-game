@@ -1,0 +1,199 @@
+{
+  "generator": "Local ComfyUI Z-Image Turbo",
+  "server": "http://192.168.1.162:8188",
+  "models": {
+    "unet": "z_image_turbo_int8_convrot.safetensors",
+    "clip": "qwen_3_4b_fp8_mixed.safetensors",
+    "vae": "ae.safetensors"
+  },
+  "sequential": true,
+  "workflow_validation": "All nodes and inputs validated against /api/object_info; no API nodes used",
+  "assets": [
+    {
+      "file": "hong_kong_night_skyline_panorama.png",
+      "dimensions": "2048x1024",
+      "fallback_file": null,
+      "width": 2048,
+      "height": 1024,
+      "prompt": "Photorealistic ultra-wide 2:1 panorama of Hong Kong at night, dense harbor skyline with dozens of layered skyscrapers and illuminated towers across Victoria Harbour, cyan and magenta neon accents, atmospheric haze, reflections on water, cinematic cityscape, high detail, no people, no readable text, no logos",
+      "seed": 731904,
+      "steps": 8,
+      "cfg": 2.0,
+      "negative_prompt": "people, pedestrians, readable text, letters, numbers, signs, billboards, logos, brand marks, watermark, cartoon, illustration",
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "prompt_id": "a9fceb8f-9a39-4d94-a9e2-11fc9d6f35b6",
+      "comfyui_prompt_id": "a9fceb8f-9a39-4d94-a9e2-11fc9d6f35b6",
+      "node_errors": {},
+      "history_status": {
+        "status_str": "success",
+        "completed": true,
+        "messages": [
+          [
+            "execution_start",
+            {
+              "prompt_id": "a9fceb8f-9a39-4d94-a9e2-11fc9d6f35b6",
+              "timestamp": 1798167156018
+            }
+          ],
+          [
+            "execution_cached",
+            {
+              "nodes": [
+                "1",
+                "2",
+                "3",
+                "6"
+              ],
+              "prompt_id": "a9fceb8f-9a39-4d94-a9e2-11fc9d6f35b6",
+              "timestamp": 1798167156019
+            }
+          ],
+          [
+            "execution_success",
+            {
+              "prompt_id": "a9fceb8f-9a39-4d94-a9e2-11fc9d6f35b6",
+              "timestamp": 1798167164585
+            }
+          ]
+        ]
+      },
+      "source_output": {
+        "filename": "realistic_city_skyline_00001_.png",
+        "subfolder": "",
+        "type": "output",
+        "bytes": 2535248
+      },
+      "postprocess": "none",
+      "bytes": 2535248
+    },
+    {
+      "id": "asphalt",
+      "file": "wet_asphalt_seamless.png",
+      "dimensions": "1024x1024",
+      "fallback_file": "wet_asphalt_seamless_fallback.png",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "Photorealistic seamless material texture, top-down orthographic very dark charcoal, almost black rain-wet asphalt, fine gray aggregate stones, subtle irregular puddles and water sheen, uniform flat lighting, no perspective, no objects, no people, no visible text, no watermark, no letters, no numbers, no logos, no rings, tileable",
+      "seed": 528273,
+      "steps": 8,
+      "cfg": 1.0,
+      "negative_prompt": "perspective, horizon, road markings, lane lines, objects, cars, people, visible text, watermark, words, letters, numbers, logos, glyphs, labels, signage, bright, light gray, white, circular rings, studio lighting, vignette",
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "prompt_id": "ee4b61ef-81a0-4dc2-9cd4-ed54110548e1",
+      "comfyui_prompt_id": "ee4b61ef-81a0-4dc2-9cd4-ed54110548e1",
+      "node_errors": {},
+      "history_status": {
+        "status_str": "success",
+        "completed": true,
+        "messages": [
+          [
+            "execution_start",
+            {
+              "prompt_id": "ee4b61ef-81a0-4dc2-9cd4-ed54110548e1",
+              "timestamp": 1798167365234
+            }
+          ],
+          [
+            "execution_cached",
+            {
+              "nodes": [
+                "1",
+                "2",
+                "3",
+                "6",
+                "7"
+              ],
+              "prompt_id": "ee4b61ef-81a0-4dc2-9cd4-ed54110548e1",
+              "timestamp": 1798167365235
+            }
+          ],
+          [
+            "execution_success",
+            {
+              "prompt_id": "ee4b61ef-81a0-4dc2-9cd4-ed54110548e1",
+              "timestamp": 1798167367427
+            }
+          ]
+        ]
+      },
+      "source_output": {
+        "filename": "realistic_city_asphalt_00003_.png",
+        "subfolder": "",
+        "type": "output",
+        "bytes": 2075125
+      },
+      "postprocess": "mirrored opposite edges; exact seamless edges verified",
+      "bytes": 1762402
+    },
+    {
+      "id": "facade",
+      "file": "neon_building_facade_seamless.png",
+      "dimensions": "1024x1024",
+      "fallback_file": "neon_building_facade_seamless_fallback.png",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "Photorealistic seamless architectural material texture, flat frontal orthographic dark building facade at night, irregular grid of small dark windows with a few softly lit rooms, uneven window spacing and varied blinds, subtle concrete and metal panels, restrained thin cyan and magenta neon strips along a few vertical edges, deep charcoal shadows, realistic architectural photography, no perspective, no objects, no people, no readable text, no watermark, tileable",
+      "seed": 914654,
+      "steps": 8,
+      "cfg": 2.0,
+      "negative_prompt": "perspective, horizon, street, cars, people, readable text, letters, numbers, signs, logos, watermark, bright uniform window grid, cartoon, illustration, excessive neon",
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "prompt_id": "21bd4ff3-e939-447a-975e-2bde98c3c123",
+      "comfyui_prompt_id": "21bd4ff3-e939-447a-975e-2bde98c3c123",
+      "node_errors": {},
+      "history_status": {
+        "status_str": "success",
+        "completed": true,
+        "messages": [
+          [
+            "execution_start",
+            {
+              "prompt_id": "21bd4ff3-e939-447a-975e-2bde98c3c123",
+              "timestamp": 1798167554781
+            }
+          ],
+          [
+            "execution_cached",
+            {
+              "nodes": [
+                "1",
+                "2",
+                "3",
+                "6",
+                "7",
+                "11"
+              ],
+              "prompt_id": "21bd4ff3-e939-447a-975e-2bde98c3c123",
+              "timestamp": 1798167554781
+            }
+          ],
+          [
+            "execution_success",
+            {
+              "prompt_id": "21bd4ff3-e939-447a-975e-2bde98c3c123",
+              "timestamp": 1798167558506
+            }
+          ]
+        ]
+      },
+      "source_output": {
+        "filename": "realistic_city_facade_00004_.png",
+        "subfolder": "",
+        "type": "output",
+        "bytes": 835757
+      },
+      "postprocess": "gentle exposure lift; restrained cyan accent added; magenta retained; mirrored and verified seamless",
+      "bytes": 688290
+    }
+  ],
+  "failures": [],
+  "regenerate": "python3 scripts/generate_realistic_city.py",
+  "regeneration_commands": {
+    "skyline": "python3 scripts/generate_realistic_city.py --only skyline",
+    "asphalt": "python3 scripts/generate_realistic_city.py --only asphalt",
+    "facade": "python3 scripts/generate_realistic_city.py --only facade"
+  }
+}

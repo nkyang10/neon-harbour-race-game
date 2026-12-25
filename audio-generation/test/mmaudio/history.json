@@ -1,0 +1,124 @@
+{
+  "prompt": [
+    10,
+    "0fa086c5-a740-468a-bc2b-8a852df45ae5",
+    {
+      "1": {
+        "class_type": "MMAudioModelLoader",
+        "inputs": {
+          "mmaudio_model": "mmaudio_large_44k_v2_fp16.safetensors",
+          "base_precision": "fp16"
+        }
+      },
+      "2": {
+        "class_type": "MMAudioFeatureUtilsLoader",
+        "inputs": {
+          "vae_model": "mmaudio_vae_44k_fp16.safetensors",
+          "synchformer_model": "mmaudio_synchformer_fp16.safetensors",
+          "clip_model": "apple_DFN5B-CLIP-ViT-H-14-384_fp16.safetensors",
+          "mode": "44k",
+          "precision": "fp16"
+        }
+      },
+      "3": {
+        "class_type": "EmptyImage",
+        "inputs": {
+          "width": 512,
+          "height": 512,
+          "batch_size": 16,
+          "color": 2105376
+        }
+      },
+      "4": {
+        "class_type": "MMAudioSampler",
+        "inputs": {
+          "mmaudio_model": [
+            "1",
+            0
+          ],
+          "feature_utils": [
+            "2",
+            0
+          ],
+          "images": [
+            "3",
+            0
+          ],
+          "duration": 2.0,
+          "steps": 10,
+          "cfg": 4.5,
+          "seed": 42,
+          "prompt": "realistic racing car collision on wet asphalt, metallic body panels crunching, tire scrape, deep impact thud, close stereo recording, natural dynamics, no music, no voice",
+          "negative_prompt": "electronic beep, synthetic music, vocal, robotic sound, clipping",
+          "mask_away_clip": false,
+          "force_offload": true
+        }
+      },
+      "5": {
+        "class_type": "SaveAudioMP3",
+        "inputs": {
+          "audio": [
+            "4",
+            0
+          ],
+          "filename_prefix": "audio-generation/raw/mmaudio/crash_test",
+          "quality": "320k"
+        }
+      }
+    },
+    {
+      "client_id": "neon-harbour-audio",
+      "create_time": 1798193073782
+    },
+    [
+      "5"
+    ]
+  ],
+  "outputs": {
+    "5": {
+      "audio": [
+        {
+          "filename": "crash_test_00001.mp3",
+          "subfolder": "audio-generation\\raw\\mmaudio",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "0fa086c5-a740-468a-bc2b-8a852df45ae5",
+          "timestamp": 1798193073784
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "0fa086c5-a740-468a-bc2b-8a852df45ae5",
+          "timestamp": 1798193073785
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "0fa086c5-a740-468a-bc2b-8a852df45ae5",
+          "timestamp": 1798193151798
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "5": {
+      "node_id": "5",
+      "display_node": "5",
+      "parent_node": null,
+      "real_node_id": "5"
+    }
+  }
+}

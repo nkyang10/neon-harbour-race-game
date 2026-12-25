@@ -1,0 +1,136 @@
+{
+  "generator": "Local ComfyUI Z-Image Turbo",
+  "server": "http://192.168.1.162:8188",
+  "models": {
+    "unet": "z_image_turbo_int8_convrot.safetensors",
+    "clip": "qwen_3_4b_fp8_mixed.safetensors",
+    "vae": "ae.safetensors"
+  },
+  "sequential": true,
+  "workflow_validation": "All nodes and inputs validated against /api/object_info; no API nodes used",
+  "assets": [
+    {
+      "file": "hong_kong_sports_car_hero.png",
+      "fallback_file": "hong_kong_sports_car_hero_fallback.png",
+      "width": 1280,
+      "height": 720,
+      "prompt": "Photorealistic wide 16:9 game key art, one sleek generic sports car, empty rainy Hong Kong night street, wet asphalt with vivid cyan and magenta neon reflections, dark skyscrapers and blank building facades, cyan and magenta neon light strips, cinematic haze, high detail, upper-left dark negative space for game UI. The car is the only object, with plain unmarked body panels. No people, no pedestrians, no drivers, no signs, no billboards, no readable text, no letters, no numbers, no logos, no badges, no emblems, no brand marks, no watermark",
+      "seed": 824674,
+      "steps": 8,
+      "cfg": 2.0,
+      "negative_prompt": "people, pedestrians, drivers, signs, billboards, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark",
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "comfyui_prompt_id": "92da5785-a50b-42e1-a76f-e4f1bbd64ff6",
+      "history_status": {
+        "status_str": "success",
+        "completed": true,
+        "messages": [
+          [
+            "execution_start",
+            {
+              "prompt_id": "92da5785-a50b-42e1-a76f-e4f1bbd64ff6",
+              "timestamp": 1798166818885
+            }
+          ],
+          [
+            "execution_cached",
+            {
+              "nodes": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11"
+              ],
+              "prompt_id": "92da5785-a50b-42e1-a76f-e4f1bbd64ff6",
+              "timestamp": 1798166818886
+            }
+          ],
+          [
+            "execution_success",
+            {
+              "prompt_id": "92da5785-a50b-42e1-a76f-e4f1bbd64ff6",
+              "timestamp": 1798166818901
+            }
+          ]
+        ]
+      },
+      "source_output": {
+        "filename": "realistic_car_hero_00004_.png",
+        "subfolder": "",
+        "type": "output",
+        "bytes": 887151
+      },
+      "postprocess": "none",
+      "bytes": 887151
+    },
+    {
+      "file": "dark_metallic_car_paint_seamless.png",
+      "fallback_file": "dark_metallic_car_paint_seamless_fallback.png",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "Seamless uniform neutral grayscale roughness map for automotive paint, flat orthographic top-down material swatch, even mid-gray base, fine uniform metallic-flake speckle, consistent roughness across the entire tile, no lighting, no reflections, no highlights, no shadows, no vignette, no gradient, no studio lighting, no perspective, no objects, no readable text, no letters, no logos",
+      "seed": 391827,
+      "steps": 8,
+      "cfg": 1.0,
+      "negative_prompt": null,
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "comfyui_prompt_id": "62e9b80a-6023-478e-8522-73ffa2844e64",
+      "history_status": {
+        "status_str": "success",
+        "completed": true,
+        "messages": [
+          [
+            "execution_start",
+            {
+              "prompt_id": "62e9b80a-6023-478e-8522-73ffa2844e64",
+              "timestamp": 1798166820301
+            }
+          ],
+          [
+            "execution_cached",
+            {
+              "nodes": [
+                "1",
+                "2",
+                "3",
+                "6"
+              ],
+              "prompt_id": "62e9b80a-6023-478e-8522-73ffa2844e64",
+              "timestamp": 1798166820302
+            }
+          ],
+          [
+            "execution_success",
+            {
+              "prompt_id": "62e9b80a-6023-478e-8522-73ffa2844e64",
+              "timestamp": 1798166822543
+            }
+          ]
+        ]
+      },
+      "source_output": {
+        "filename": "realistic_car_paint_00002_.png",
+        "subfolder": "",
+        "type": "output",
+        "bytes": 1549248
+      },
+      "postprocess": "neutral grayscale high-pass flattening; mirrored opposite edges; verified seamless",
+      "bytes": 520855
+    }
+  ],
+  "failures": [],
+  "regenerate": "python3 scripts/generate_realistic_car.py",
+  "regeneration_commands": {
+    "hero": "python3 scripts/generate_realistic_car.py --only hero",
+    "paint": "python3 scripts/generate_realistic_car.py --only paint"
+  }
+}
