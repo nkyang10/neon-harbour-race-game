@@ -32,7 +32,7 @@ const CITY_ASSETS = {
   facade: publicUrl('/assets/realistic/city/neon_building_facade_seamless.png'),
   buildingVariants: Array.from(
     { length: BUILDING_VARIANT_COUNT },
-    (_, index) => `/assets/realistic/city/variants/building_variant_${String(index).padStart(2, '0')}.png`,
+    (_, index) => publicUrl(`/assets/realistic/city/variants/building_variant_${String(index).padStart(2, '0')}.png`),
   ),
   macauBarrierStrip: publicUrl('/assets/scenery/armco_strip.png'),
   originalRoad: publicUrl('/assets/dark_asphalt_seamless.png'),
