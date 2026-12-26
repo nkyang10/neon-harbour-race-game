@@ -1,0 +1,583 @@
+{
+  "generator": "original deterministic per-building irregular facade art (Pillow/numpy)",
+  "count": 96,
+  "size": 512,
+  "variants": [
+    {
+      "id": 0,
+      "file": "building_variant_00.png",
+      "style": "tong_lau",
+      "seed": 7000
+    },
+    {
+      "id": 1,
+      "file": "building_variant_01.png",
+      "style": "midrise",
+      "seed": 7131
+    },
+    {
+      "id": 2,
+      "file": "building_variant_02.png",
+      "style": "tower",
+      "seed": 7262
+    },
+    {
+      "id": 3,
+      "file": "building_variant_03.png",
+      "style": "warehouse",
+      "seed": 7393
+    },
+    {
+      "id": 4,
+      "file": "building_variant_04.png",
+      "style": "ornate",
+      "seed": 7524
+    },
+    {
+      "id": 5,
+      "file": "building_variant_05.png",
+      "style": "tenement",
+      "seed": 7655
+    },
+    {
+      "id": 6,
+      "file": "building_variant_06.png",
+      "style": "hk1980s",
+      "seed": 7786
+    },
+    {
+      "id": 7,
+      "file": "building_variant_07.png",
+      "style": "artdeco",
+      "seed": 7917
+    },
+    {
+      "id": 8,
+      "file": "building_variant_08.png",
+      "style": "tong_lau",
+      "seed": 8048
+    },
+    {
+      "id": 9,
+      "file": "building_variant_09.png",
+      "style": "midrise",
+      "seed": 8179
+    },
+    {
+      "id": 10,
+      "file": "building_variant_10.png",
+      "style": "tower",
+      "seed": 8310
+    },
+    {
+      "id": 11,
+      "file": "building_variant_11.png",
+      "style": "warehouse",
+      "seed": 8441
+    },
+    {
+      "id": 12,
+      "file": "building_variant_12.png",
+      "style": "ornate",
+      "seed": 8572
+    },
+    {
+      "id": 13,
+      "file": "building_variant_13.png",
+      "style": "tenement",
+      "seed": 8703
+    },
+    {
+      "id": 14,
+      "file": "building_variant_14.png",
+      "style": "hk1980s",
+      "seed": 8834
+    },
+    {
+      "id": 15,
+      "file": "building_variant_15.png",
+      "style": "artdeco",
+      "seed": 8965
+    },
+    {
+      "id": 16,
+      "file": "building_variant_16.png",
+      "style": "tong_lau",
+      "seed": 9096
+    },
+    {
+      "id": 17,
+      "file": "building_variant_17.png",
+      "style": "midrise",
+      "seed": 9227
+    },
+    {
+      "id": 18,
+      "file": "building_variant_18.png",
+      "style": "tower",
+      "seed": 9358
+    },
+    {
+      "id": 19,
+      "file": "building_variant_19.png",
+      "style": "warehouse",
+      "seed": 9489
+    },
+    {
+      "id": 20,
+      "file": "building_variant_20.png",
+      "style": "ornate",
+      "seed": 9620
+    },
+    {
+      "id": 21,
+      "file": "building_variant_21.png",
+      "style": "tenement",
+      "seed": 9751
+    },
+    {
+      "id": 22,
+      "file": "building_variant_22.png",
+      "style": "hk1980s",
+      "seed": 9882
+    },
+    {
+      "id": 23,
+      "file": "building_variant_23.png",
+      "style": "artdeco",
+      "seed": 10013
+    },
+    {
+      "id": 24,
+      "file": "building_variant_24.png",
+      "style": "tong_lau",
+      "seed": 10144
+    },
+    {
+      "id": 25,
+      "file": "building_variant_25.png",
+      "style": "midrise",
+      "seed": 10275
+    },
+    {
+      "id": 26,
+      "file": "building_variant_26.png",
+      "style": "tower",
+      "seed": 10406
+    },
+    {
+      "id": 27,
+      "file": "building_variant_27.png",
+      "style": "warehouse",
+      "seed": 10537
+    },
+    {
+      "id": 28,
+      "file": "building_variant_28.png",
+      "style": "ornate",
+      "seed": 10668
+    },
+    {
+      "id": 29,
+      "file": "building_variant_29.png",
+      "style": "tenement",
+      "seed": 10799
+    },
+    {
+      "id": 30,
+      "file": "building_variant_30.png",
+      "style": "hk1980s",
+      "seed": 10930
+    },
+    {
+      "id": 31,
+      "file": "building_variant_31.png",
+      "style": "artdeco",
+      "seed": 11061
+    },
+    {
+      "id": 32,
+      "file": "building_variant_32.png",
+      "style": "tong_lau",
+      "seed": 11192
+    },
+    {
+      "id": 33,
+      "file": "building_variant_33.png",
+      "style": "midrise",
+      "seed": 11323
+    },
+    {
+      "id": 34,
+      "file": "building_variant_34.png",
+      "style": "tower",
+      "seed": 11454
+    },
+    {
+      "id": 35,
+      "file": "building_variant_35.png",
+      "style": "warehouse",
+      "seed": 11585
+    },
+    {
+      "id": 36,
+      "file": "building_variant_36.png",
+      "style": "ornate",
+      "seed": 11716
+    },
+    {
+      "id": 37,
+      "file": "building_variant_37.png",
+      "style": "tenement",
+      "seed": 11847
+    },
+    {
+      "id": 38,
+      "file": "building_variant_38.png",
+      "style": "hk1980s",
+      "seed": 11978
+    },
+    {
+      "id": 39,
+      "file": "building_variant_39.png",
+      "style": "artdeco",
+      "seed": 12109
+    },
+    {
+      "id": 40,
+      "file": "building_variant_40.png",
+      "style": "tong_lau",
+      "seed": 12240
+    },
+    {
+      "id": 41,
+      "file": "building_variant_41.png",
+      "style": "midrise",
+      "seed": 12371
+    },
+    {
+      "id": 42,
+      "file": "building_variant_42.png",
+      "style": "tower",
+      "seed": 12502
+    },
+    {
+      "id": 43,
+      "file": "building_variant_43.png",
+      "style": "warehouse",
+      "seed": 12633
+    },
+    {
+      "id": 44,
+      "file": "building_variant_44.png",
+      "style": "ornate",
+      "seed": 12764
+    },
+    {
+      "id": 45,
+      "file": "building_variant_45.png",
+      "style": "tenement",
+      "seed": 12895
+    },
+    {
+      "id": 46,
+      "file": "building_variant_46.png",
+      "style": "hk1980s",
+      "seed": 13026
+    },
+    {
+      "id": 47,
+      "file": "building_variant_47.png",
+      "style": "artdeco",
+      "seed": 13157
+    },
+    {
+      "id": 48,
+      "file": "building_variant_48.png",
+      "style": "tong_lau",
+      "seed": 13288
+    },
+    {
+      "id": 49,
+      "file": "building_variant_49.png",
+      "style": "midrise",
+      "seed": 13419
+    },
+    {
+      "id": 50,
+      "file": "building_variant_50.png",
+      "style": "tower",
+      "seed": 13550
+    },
+    {
+      "id": 51,
+      "file": "building_variant_51.png",
+      "style": "warehouse",
+      "seed": 13681
+    },
+    {
+      "id": 52,
+      "file": "building_variant_52.png",
+      "style": "ornate",
+      "seed": 13812
+    },
+    {
+      "id": 53,
+      "file": "building_variant_53.png",
+      "style": "tenement",
+      "seed": 13943
+    },
+    {
+      "id": 54,
+      "file": "building_variant_54.png",
+      "style": "hk1980s",
+      "seed": 14074
+    },
+    {
+      "id": 55,
+      "file": "building_variant_55.png",
+      "style": "artdeco",
+      "seed": 14205
+    },
+    {
+      "id": 56,
+      "file": "building_variant_56.png",
+      "style": "tong_lau",
+      "seed": 14336
+    },
+    {
+      "id": 57,
+      "file": "building_variant_57.png",
+      "style": "midrise",
+      "seed": 14467
+    },
+    {
+      "id": 58,
+      "file": "building_variant_58.png",
+      "style": "tower",
+      "seed": 14598
+    },
+    {
+      "id": 59,
+      "file": "building_variant_59.png",
+      "style": "warehouse",
+      "seed": 14729
+    },
+    {
+      "id": 60,
+      "file": "building_variant_60.png",
+      "style": "ornate",
+      "seed": 14860
+    },
+    {
+      "id": 61,
+      "file": "building_variant_61.png",
+      "style": "tenement",
+      "seed": 14991
+    },
+    {
+      "id": 62,
+      "file": "building_variant_62.png",
+      "style": "hk1980s",
+      "seed": 15122
+    },
+    {
+      "id": 63,
+      "file": "building_variant_63.png",
+      "style": "artdeco",
+      "seed": 15253
+    },
+    {
+      "id": 64,
+      "file": "building_variant_64.png",
+      "style": "tong_lau",
+      "seed": 15384
+    },
+    {
+      "id": 65,
+      "file": "building_variant_65.png",
+      "style": "midrise",
+      "seed": 15515
+    },
+    {
+      "id": 66,
+      "file": "building_variant_66.png",
+      "style": "tower",
+      "seed": 15646
+    },
+    {
+      "id": 67,
+      "file": "building_variant_67.png",
+      "style": "warehouse",
+      "seed": 15777
+    },
+    {
+      "id": 68,
+      "file": "building_variant_68.png",
+      "style": "ornate",
+      "seed": 15908
+    },
+    {
+      "id": 69,
+      "file": "building_variant_69.png",
+      "style": "tenement",
+      "seed": 16039
+    },
+    {
+      "id": 70,
+      "file": "building_variant_70.png",
+      "style": "hk1980s",
+      "seed": 16170
+    },
+    {
+      "id": 71,
+      "file": "building_variant_71.png",
+      "style": "artdeco",
+      "seed": 16301
+    },
+    {
+      "id": 72,
+      "file": "building_variant_72.png",
+      "style": "tong_lau",
+      "seed": 16432
+    },
+    {
+      "id": 73,
+      "file": "building_variant_73.png",
+      "style": "midrise",
+      "seed": 16563
+    },
+    {
+      "id": 74,
+      "file": "building_variant_74.png",
+      "style": "tower",
+      "seed": 16694
+    },
+    {
+      "id": 75,
+      "file": "building_variant_75.png",
+      "style": "warehouse",
+      "seed": 16825
+    },
+    {
+      "id": 76,
+      "file": "building_variant_76.png",
+      "style": "ornate",
+      "seed": 16956
+    },
+    {
+      "id": 77,
+      "file": "building_variant_77.png",
+      "style": "tenement",
+      "seed": 17087
+    },
+    {
+      "id": 78,
+      "file": "building_variant_78.png",
+      "style": "hk1980s",
+      "seed": 17218
+    },
+    {
+      "id": 79,
+      "file": "building_variant_79.png",
+      "style": "artdeco",
+      "seed": 17349
+    },
+    {
+      "id": 80,
+      "file": "building_variant_80.png",
+      "style": "tong_lau",
+      "seed": 17480
+    },
+    {
+      "id": 81,
+      "file": "building_variant_81.png",
+      "style": "midrise",
+      "seed": 17611
+    },
+    {
+      "id": 82,
+      "file": "building_variant_82.png",
+      "style": "tower",
+      "seed": 17742
+    },
+    {
+      "id": 83,
+      "file": "building_variant_83.png",
+      "style": "warehouse",
+      "seed": 17873
+    },
+    {
+      "id": 84,
+      "file": "building_variant_84.png",
+      "style": "ornate",
+      "seed": 18004
+    },
+    {
+      "id": 85,
+      "file": "building_variant_85.png",
+      "style": "tenement",
+      "seed": 18135
+    },
+    {
+      "id": 86,
+      "file": "building_variant_86.png",
+      "style": "hk1980s",
+      "seed": 18266
+    },
+    {
+      "id": 87,
+      "file": "building_variant_87.png",
+      "style": "artdeco",
+      "seed": 18397
+    },
+    {
+      "id": 88,
+      "file": "building_variant_88.png",
+      "style": "tong_lau",
+      "seed": 18528
+    },
+    {
+      "id": 89,
+      "file": "building_variant_89.png",
+      "style": "midrise",
+      "seed": 18659
+    },
+    {
+      "id": 90,
+      "file": "building_variant_90.png",
+      "style": "tower",
+      "seed": 18790
+    },
+    {
+      "id": 91,
+      "file": "building_variant_91.png",
+      "style": "warehouse",
+      "seed": 18921
+    },
+    {
+      "id": 92,
+      "file": "building_variant_92.png",
+      "style": "ornate",
+      "seed": 19052
+    },
+    {
+      "id": 93,
+      "file": "building_variant_93.png",
+      "style": "tenement",
+      "seed": 19183
+    },
+    {
+      "id": 94,
+      "file": "building_variant_94.png",
+      "style": "hk1980s",
+      "seed": 19314
+    },
+    {
+      "id": 95,
+      "file": "building_variant_95.png",
+      "style": "artdeco",
+      "seed": 19445
+    }
+  ]
+}

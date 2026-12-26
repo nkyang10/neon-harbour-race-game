@@ -1,0 +1,738 @@
+{
+  "server": "http://192.168.1.162:8188",
+  "assets": {
+    "sedan": {
+      "reference": {
+        "prompt": "Photorealistic studio product shot of one generic mid-size four-door sedan, pure side view, entire car fully visible and centered, plain uniform light gray seamless background, soft even studio lighting, subtle contact shadow, clean isolated object, no environment, no people, no drivers, no text, no letters, no numbers, no logos, no badges, no brand marks, no watermark",
+        "negative_prompt": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background, deformed, extra wheels, duplicate wheels, malformed body, malformed windows",
+        "seed": 824676,
+        "steps": 8,
+        "cfg": 2.0,
+        "width": 1024,
+        "height": 1024,
+        "prompt_id": "8d559534-15de-45a9-86a1-af361f8a4b9e",
+        "node_errors": {},
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "8d559534-15de-45a9-86a1-af361f8a4b9e",
+                "timestamp": 1798170078377
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "8d559534-15de-45a9-86a1-af361f8a4b9e",
+                "timestamp": 1798170078377
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "8d559534-15de-45a9-86a1-af361f8a4b9e",
+                "timestamp": 1798170085253
+              }
+            ]
+          ]
+        },
+        "outputs": {
+          "10": {
+            "images": [
+              {
+                "filename": "sedan_reference_00001_.png",
+                "subfolder": "",
+                "type": "output",
+                "metadata": {
+                  "kind": "image",
+                  "width": 1024,
+                  "height": 1024
+                },
+                "id": "f62610c8-5579-48ba-924b-5aad79658e49"
+              }
+            ]
+          }
+        },
+        "source_output": {
+          "filename": "sedan_reference_00001_.png",
+          "subfolder": "",
+          "type": "output",
+          "bytes": 435248
+        },
+        "file": "public/assets/realistic/traffic/sedan_reference.png",
+        "bytes": 435248,
+        "workflow": {
+          "1": {
+            "class_type": "UNETLoader",
+            "inputs": {
+              "unet_name": "z_image_turbo_int8_convrot.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          "2": {
+            "class_type": "ModelSamplingAuraFlow",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "shift": 3.0
+            }
+          },
+          "3": {
+            "class_type": "CLIPLoader",
+            "inputs": {
+              "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+              "type": "qwen_image",
+              "device": "default"
+            }
+          },
+          "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "Photorealistic studio product shot of one generic mid-size four-door sedan, pure side view, entire car fully visible and centered, plain uniform light gray seamless background, soft even studio lighting, subtle contact shadow, clean isolated object, no environment, no people, no drivers, no text, no letters, no numbers, no logos, no badges, no brand marks, no watermark",
+              "clip": [
+                "3",
+                0
+              ]
+            }
+          },
+          "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background, deformed, extra wheels, duplicate wheels, malformed body, malformed windows",
+              "clip": [
+                "3",
+                0
+              ]
+            }
+          },
+          "6": {
+            "class_type": "VAELoader",
+            "inputs": {
+              "vae_name": "ae.safetensors"
+            }
+          },
+          "7": {
+            "class_type": "EmptySD3LatentImage",
+            "inputs": {
+              "width": 1024,
+              "height": 1024,
+              "batch_size": 1
+            }
+          },
+          "8": {
+            "class_type": "KSampler",
+            "inputs": {
+              "seed": 824676,
+              "steps": 8,
+              "cfg": 2.0,
+              "sampler_name": "res_multistep",
+              "scheduler": "simple",
+              "denoise": 1.0,
+              "model": [
+                "2",
+                0
+              ],
+              "positive": [
+                "4",
+                0
+              ],
+              "negative": [
+                "5",
+                0
+              ],
+              "latent_image": [
+                "7",
+                0
+              ]
+            }
+          },
+          "9": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "8",
+                0
+              ],
+              "vae": [
+                "6",
+                0
+              ]
+            }
+          },
+          "10": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "9",
+                0
+              ],
+              "filename_prefix": "sedan_reference"
+            }
+          }
+        }
+      },
+      "mesh": {
+        "image_upload": {
+          "name": "sedan_reference.png",
+          "subfolder": "traffic_3d",
+          "type": "input",
+          "asset": {
+            "id": "76e11b45-d309-4744-b005-5cb2abe0601e",
+            "name": "sedan_reference.png",
+            "asset_hash": "blake3:98546a97da8f912895b2a247b1abeaa4e851056b14cd98f752536ed98a6ecc9d",
+            "size": 435248,
+            "mime_type": "image/png",
+            "tags": [
+              "input",
+              "uploaded"
+            ],
+            "preview_url": "/api/view?type=input&filename=sedan_reference.png&subfolder=traffic_3d"
+          }
+        },
+        "image_name": "traffic_3d/sedan_reference.png",
+        "prompt_id": "553e81c2-5715-4d08-ba7b-b0c8d923ca60",
+        "node_errors": {},
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "553e81c2-5715-4d08-ba7b-b0c8d923ca60",
+                "timestamp": 1798170087170
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "553e81c2-5715-4d08-ba7b-b0c8d923ca60",
+                "timestamp": 1798170087180
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "553e81c2-5715-4d08-ba7b-b0c8d923ca60",
+                "timestamp": 1798170121781
+              }
+            ]
+          ]
+        },
+        "outputs": {
+          "6": {
+            "3d": [
+              {
+                "filename": "sedan_00001_.glb",
+                "subfolder": "",
+                "type": "output",
+                "id": "d7c8be94-1234-416e-91a6-c543b390fd61"
+              }
+            ]
+          }
+        },
+        "source_output": {
+          "filename": "sedan_00001_.glb",
+          "subfolder": "",
+          "type": "output",
+          "bytes": 960368
+        },
+        "file": "public/models/traffic/sedan.glb",
+        "bytes": 960368,
+        "glb_validation": {
+          "bytes": 960368,
+          "version": 2,
+          "chunks": [
+            {
+              "type": "JSON",
+              "bytes": 1012
+            },
+            {
+              "type": "BIN\u0000",
+              "bytes": 959328
+            }
+          ],
+          "asset": {
+            "version": "2.0",
+            "generator": "https://github.com/mikedh/trimesh"
+          },
+          "meshes": 1,
+          "nodes": 1,
+          "accessors": 3,
+          "buffer_views": 3,
+          "vertices": 19972,
+          "triangles": 40000,
+          "materials": 0,
+          "textures": 0,
+          "images": 0,
+          "position_bounds": {
+            "min": [
+              -0.998035192489624,
+              -0.6471303105354309,
+              -0.9968597888946533
+            ],
+            "max": [
+              0.9586647152900696,
+              -0.22089798748493195,
+              0.9578589797019958
+            ]
+          }
+        },
+        "workflow": {
+          "1": {
+            "class_type": "LoadImage",
+            "inputs": {
+              "image": "traffic_3d/sedan_reference.png"
+            }
+          },
+          "2": {
+            "class_type": "Hy3D21MeshGenerator",
+            "inputs": {
+              "model": "hunyuan3D-dit-v2-1-fp16.ckpt",
+              "image": [
+                "1",
+                0
+              ],
+              "steps": 20,
+              "guidance_scale": 5.0,
+              "seed": 824676,
+              "attention_mode": "sdpa"
+            }
+          },
+          "3": {
+            "class_type": "Hy3D21VAELoader",
+            "inputs": {
+              "model_name": "Hunyuan3D-vae-v2-1-fp16.ckpt"
+            }
+          },
+          "4": {
+            "class_type": "Hy3D21VAEDecode",
+            "inputs": {
+              "vae": [
+                "3",
+                0
+              ],
+              "latents": [
+                "2",
+                0
+              ],
+              "box_v": 1.01,
+              "octree_resolution": 256,
+              "num_chunks": 8000,
+              "mc_level": 0.0,
+              "mc_algo": "mc",
+              "enable_flash_vdm": true,
+              "force_offload": false
+            }
+          },
+          "5": {
+            "class_type": "Hy3D21PostprocessMesh",
+            "inputs": {
+              "trimesh": [
+                "4",
+                0
+              ],
+              "remove_floaters": true,
+              "remove_degenerate_faces": true,
+              "reduce_faces": true,
+              "max_facenum": 40000,
+              "smooth_normals": true
+            }
+          },
+          "6": {
+            "class_type": "Hy3D21ExportMesh",
+            "inputs": {
+              "trimesh": [
+                "5",
+                0
+              ],
+              "filename_prefix": "sedan",
+              "file_format": "glb"
+            }
+          }
+        },
+        "settings": {
+          "steps": 20,
+          "guidance_scale": 5.0,
+          "seed": 824676,
+          "octree_resolution": 256,
+          "max_facenum": 40000
+        }
+      }
+    },
+    "taxi": {
+      "reference": {
+        "prompt": "Photorealistic studio product shot of one generic Hong Kong-style four-door taxi sedan, pure side view, entire car fully visible and centered, bright yellow taxi body, dark windows, small blank unlit roof taxi sign with no writing, plain uniform light gray seamless background, soft even studio lighting, subtle contact shadow, clean isolated object, no environment, no people, no drivers, no readable text, no letters, no numbers, no logos, no badges, no brand marks, no watermark",
+        "negative_prompt": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background, deformed, extra wheels, duplicate wheels, malformed body, malformed windows",
+        "seed": 824677,
+        "steps": 8,
+        "cfg": 2.0,
+        "width": 1024,
+        "height": 1024,
+        "prompt_id": "7ebb9f10-47cf-4897-92ad-fefc9cf3f483",
+        "node_errors": {},
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "7ebb9f10-47cf-4897-92ad-fefc9cf3f483",
+                "timestamp": 1798170123627
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "7ebb9f10-47cf-4897-92ad-fefc9cf3f483",
+                "timestamp": 1798170123628
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "7ebb9f10-47cf-4897-92ad-fefc9cf3f483",
+                "timestamp": 1798170129857
+              }
+            ]
+          ]
+        },
+        "outputs": {
+          "10": {
+            "images": [
+              {
+                "filename": "taxi_reference_00001_.png",
+                "subfolder": "",
+                "type": "output",
+                "metadata": {
+                  "kind": "image",
+                  "width": 1024,
+                  "height": 1024
+                },
+                "id": "924826d9-4eba-4c77-99c1-f414e0a0ac4e"
+              }
+            ]
+          }
+        },
+        "source_output": {
+          "filename": "taxi_reference_00001_.png",
+          "subfolder": "",
+          "type": "output",
+          "bytes": 510488
+        },
+        "file": "public/assets/realistic/traffic/taxi_reference.png",
+        "bytes": 510488,
+        "workflow": {
+          "1": {
+            "class_type": "UNETLoader",
+            "inputs": {
+              "unet_name": "z_image_turbo_int8_convrot.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          "2": {
+            "class_type": "ModelSamplingAuraFlow",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "shift": 3.0
+            }
+          },
+          "3": {
+            "class_type": "CLIPLoader",
+            "inputs": {
+              "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+              "type": "qwen_image",
+              "device": "default"
+            }
+          },
+          "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "Photorealistic studio product shot of one generic Hong Kong-style four-door taxi sedan, pure side view, entire car fully visible and centered, bright yellow taxi body, dark windows, small blank unlit roof taxi sign with no writing, plain uniform light gray seamless background, soft even studio lighting, subtle contact shadow, clean isolated object, no environment, no people, no drivers, no readable text, no letters, no numbers, no logos, no badges, no brand marks, no watermark",
+              "clip": [
+                "3",
+                0
+              ]
+            }
+          },
+          "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "busy street, city, buildings, rain, neon, people, pedestrians, drivers, readable text, letters, numbers, logos, badges, emblems, brand marks, watermark, multiple cars, cropped car, cluttered background, deformed, extra wheels, duplicate wheels, malformed body, malformed windows",
+              "clip": [
+                "3",
+                0
+              ]
+            }
+          },
+          "6": {
+            "class_type": "VAELoader",
+            "inputs": {
+              "vae_name": "ae.safetensors"
+            }
+          },
+          "7": {
+            "class_type": "EmptySD3LatentImage",
+            "inputs": {
+              "width": 1024,
+              "height": 1024,
+              "batch_size": 1
+            }
+          },
+          "8": {
+            "class_type": "KSampler",
+            "inputs": {
+              "seed": 824677,
+              "steps": 8,
+              "cfg": 2.0,
+              "sampler_name": "res_multistep",
+              "scheduler": "simple",
+              "denoise": 1.0,
+              "model": [
+                "2",
+                0
+              ],
+              "positive": [
+                "4",
+                0
+              ],
+              "negative": [
+                "5",
+                0
+              ],
+              "latent_image": [
+                "7",
+                0
+              ]
+            }
+          },
+          "9": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "8",
+                0
+              ],
+              "vae": [
+                "6",
+                0
+              ]
+            }
+          },
+          "10": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "9",
+                0
+              ],
+              "filename_prefix": "taxi_reference"
+            }
+          }
+        }
+      },
+      "mesh": {
+        "image_upload": {
+          "name": "taxi_reference.png",
+          "subfolder": "traffic_3d",
+          "type": "input",
+          "asset": {
+            "id": "ee83e386-ef01-4c3e-aa93-90513e1eea4c",
+            "name": "taxi_reference.png",
+            "asset_hash": "blake3:6c0962d635e931b346aef8f21e51a49cbe5d101f9bea93360af04e31987bfd86",
+            "size": 510488,
+            "mime_type": "image/png",
+            "tags": [
+              "input",
+              "uploaded"
+            ],
+            "preview_url": "/api/view?type=input&filename=taxi_reference.png&subfolder=traffic_3d"
+          }
+        },
+        "image_name": "traffic_3d/taxi_reference.png",
+        "prompt_id": "091277dc-eafe-457f-8fb5-3115ccba96b3",
+        "node_errors": {},
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "091277dc-eafe-457f-8fb5-3115ccba96b3",
+                "timestamp": 1798170132666
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "091277dc-eafe-457f-8fb5-3115ccba96b3",
+                "timestamp": 1798170132676
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "091277dc-eafe-457f-8fb5-3115ccba96b3",
+                "timestamp": 1798170166936
+              }
+            ]
+          ]
+        },
+        "outputs": {
+          "6": {
+            "3d": [
+              {
+                "filename": "taxi_00001_.glb",
+                "subfolder": "",
+                "type": "output",
+                "id": "5d279e57-9849-464d-a2fe-c682960f33be"
+              }
+            ]
+          }
+        },
+        "source_output": {
+          "filename": "taxi_00001_.glb",
+          "subfolder": "",
+          "type": "output",
+          "bytes": 959888
+        },
+        "file": "public/models/traffic/taxi.glb",
+        "bytes": 959888,
+        "glb_validation": {
+          "bytes": 959888,
+          "version": 2,
+          "chunks": [
+            {
+              "type": "JSON",
+              "bytes": 1012
+            },
+            {
+              "type": "BIN\u0000",
+              "bytes": 958848
+            }
+          ],
+          "asset": {
+            "version": "2.0",
+            "generator": "https://github.com/mikedh/trimesh"
+          },
+          "meshes": 1,
+          "nodes": 1,
+          "accessors": 3,
+          "buffer_views": 3,
+          "vertices": 19952,
+          "triangles": 40000,
+          "materials": 0,
+          "textures": 0,
+          "images": 0,
+          "position_bounds": {
+            "min": [
+              -0.9954022765159607,
+              -0.5208202600479126,
+              -0.9839511513710022
+            ],
+            "max": [
+              0.9569910764694214,
+              -0.09647054225206375,
+              0.9451169371604919
+            ]
+          }
+        },
+        "workflow": {
+          "1": {
+            "class_type": "LoadImage",
+            "inputs": {
+              "image": "traffic_3d/taxi_reference.png"
+            }
+          },
+          "2": {
+            "class_type": "Hy3D21MeshGenerator",
+            "inputs": {
+              "model": "hunyuan3D-dit-v2-1-fp16.ckpt",
+              "image": [
+                "1",
+                0
+              ],
+              "steps": 20,
+              "guidance_scale": 5.0,
+              "seed": 824677,
+              "attention_mode": "sdpa"
+            }
+          },
+          "3": {
+            "class_type": "Hy3D21VAELoader",
+            "inputs": {
+              "model_name": "Hunyuan3D-vae-v2-1-fp16.ckpt"
+            }
+          },
+          "4": {
+            "class_type": "Hy3D21VAEDecode",
+            "inputs": {
+              "vae": [
+                "3",
+                0
+              ],
+              "latents": [
+                "2",
+                0
+              ],
+              "box_v": 1.01,
+              "octree_resolution": 256,
+              "num_chunks": 8000,
+              "mc_level": 0.0,
+              "mc_algo": "mc",
+              "enable_flash_vdm": true,
+              "force_offload": false
+            }
+          },
+          "5": {
+            "class_type": "Hy3D21PostprocessMesh",
+            "inputs": {
+              "trimesh": [
+                "4",
+                0
+              ],
+              "remove_floaters": true,
+              "remove_degenerate_faces": true,
+              "reduce_faces": true,
+              "max_facenum": 40000,
+              "smooth_normals": true
+            }
+          },
+          "6": {
+            "class_type": "Hy3D21ExportMesh",
+            "inputs": {
+              "trimesh": [
+                "5",
+                0
+              ],
+              "filename_prefix": "taxi",
+              "file_format": "glb"
+            }
+          }
+        },
+        "settings": {
+          "steps": 20,
+          "guidance_scale": 5.0,
+          "seed": 824677,
+          "octree_resolution": 256,
+          "max_facenum": 40000
+        }
+      }
+    }
+  },
+  "failures": []
+}
