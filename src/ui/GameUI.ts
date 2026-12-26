@@ -1,5 +1,6 @@
 import '../styles.css';
 import { CAR_OPTIONS } from '../game/Cars';
+import { publicUrl } from '../baseUrl';
 import { ROUTE_OPTIONS } from '../game/Track';
 import { getCheckpointName, getModeTagline, getRaceBriefing } from '../game/RaceText';
 import { DEFAULT_RACE_STATE } from '../game/types';
@@ -366,7 +367,7 @@ export class GameUI {
       </section>
 
       <div class="nh-message" data-message role="status" aria-live="polite" hidden></div>
-      <div class="nh-turn-cue" data-turn-cue aria-hidden="true" hidden><img src="/assets/scenery/turn_arrow_right.png" alt="" draggable="false"></div>
+      <div class="nh-turn-cue" data-turn-cue aria-hidden="true" hidden><img src="${publicUrl('assets/scenery/turn_arrow_right.png')}" alt="" draggable="false"></div>
       <div class="nh-loading" data-loading role="status" aria-live="polite" hidden>
         <div class="nh-loading__mark" aria-hidden="true">NH</div>
         <p>NEON HARBOUR</p><span>IGNITING THE CITY</span>

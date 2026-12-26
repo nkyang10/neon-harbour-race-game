@@ -1,3 +1,4 @@
+import { publicUrl } from '../baseUrl';
 import * as THREE from 'three';
 import type { Quality, RouteId, TimeOfDay } from './types';
 import { CHECKPOINT_COUNT, RaceTrack, ROAD_WIDTH, SIDEWALK_WIDTH } from './Track';
@@ -11,36 +12,36 @@ const BUILDING_VARIANT_COUNT = 96;
 const BUILDING_VARIANT_WORLD_REPEAT_X = 1;
 const BUILDING_VARIANT_WORLD_REPEAT_Y = 1;
 const CITY_ASSETS = {
-  sky: '/assets/realistic/city/hong_kong_night_skyline_panorama.png',
-  road: '/assets/realistic/city/wet_asphalt_seamless.png',
+  sky: publicUrl('/assets/realistic/city/hong_kong_night_skyline_panorama.png'),
+  road: publicUrl('/assets/realistic/city/wet_asphalt_seamless.png'),
   facadeVariants: [
-    '/assets/realistic/city/hong_kong_facade_01_seamless.png',
-    '/assets/realistic/city/hong_kong_facade_02_seamless.png',
-    '/assets/realistic/city/hong_kong_facade_03_seamless.png',
+    publicUrl('/assets/realistic/city/hong_kong_facade_01_seamless.png'),
+    publicUrl('/assets/realistic/city/hong_kong_facade_02_seamless.png'),
+    publicUrl('/assets/realistic/city/hong_kong_facade_03_seamless.png'),
   ] as const,
   facadeRoughnessVariants: [
-    '/assets/realistic/city/hong_kong_facade_01_roughness.png',
-    '/assets/realistic/city/hong_kong_facade_02_roughness.png',
-    '/assets/realistic/city/hong_kong_facade_03_roughness.png',
+    publicUrl('/assets/realistic/city/hong_kong_facade_01_roughness.png'),
+    publicUrl('/assets/realistic/city/hong_kong_facade_02_roughness.png'),
+    publicUrl('/assets/realistic/city/hong_kong_facade_03_roughness.png'),
   ] as const,
   facadeBumpVariants: [
-    '/assets/realistic/city/hong_kong_facade_01_bump.png',
-    '/assets/realistic/city/hong_kong_facade_02_bump.png',
-    '/assets/realistic/city/hong_kong_facade_03_bump.png',
+    publicUrl('/assets/realistic/city/hong_kong_facade_01_bump.png'),
+    publicUrl('/assets/realistic/city/hong_kong_facade_02_bump.png'),
+    publicUrl('/assets/realistic/city/hong_kong_facade_03_bump.png'),
   ] as const,
-  facade: '/assets/realistic/city/neon_building_facade_seamless.png',
+  facade: publicUrl('/assets/realistic/city/neon_building_facade_seamless.png'),
   buildingVariants: Array.from(
     { length: BUILDING_VARIANT_COUNT },
     (_, index) => `/assets/realistic/city/variants/building_variant_${String(index).padStart(2, '0')}.png`,
   ),
-  macauBarrierStrip: '/assets/scenery/armco_strip.png',
-  originalRoad: '/assets/dark_asphalt_seamless.png',
-  originalFacade: '/assets/neon_building_facade.png',
+  macauBarrierStrip: publicUrl('/assets/scenery/armco_strip.png'),
+  originalRoad: publicUrl('/assets/dark_asphalt_seamless.png'),
+  originalFacade: publicUrl('/assets/neon_building_facade.png'),
   scenery: {
-    peakTower: '/assets/scenery/peak_tower.png',
-    hkcec: '/assets/scenery/hkcec_waterfront.png',
-    macauTower: '/assets/scenery/macau_tower.png',
-    waterfront: '/assets/scenery/tsimshatsui_pier.png',
+    peakTower: publicUrl('/assets/scenery/peak_tower.png'),
+    hkcec: publicUrl('/assets/scenery/hkcec_waterfront.png'),
+    macauTower: publicUrl('/assets/scenery/macau_tower.png'),
+    waterfront: publicUrl('/assets/scenery/tsimshatsui_pier.png'),
   },
 } as const;
 

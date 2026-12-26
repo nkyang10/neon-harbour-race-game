@@ -1,3 +1,4 @@
+import { publicUrl } from '../baseUrl';
 import * as THREE from 'three';
 import type { CarSpec } from './Cars';
 
@@ -63,7 +64,7 @@ function useRealisticPaint(listener: PaintTextureListener): void {
   if (sharedPaintTexture) return;
 
   sharedPaintTexture = new THREE.TextureLoader().load(
-    '/assets/realistic/car/dark_metallic_car_paint_seamless.png',
+    publicUrl('/assets/realistic/car/dark_metallic_car_paint_seamless.png'),
     (texture) => {
       texture.colorSpace = THREE.NoColorSpace;
       texture.wrapS = THREE.RepeatWrapping;

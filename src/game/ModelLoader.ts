@@ -1,10 +1,11 @@
+import { publicUrl } from '../baseUrl';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-export const CAR_MODEL_URL = '/models/car_sports.glb';
-export const SEDAN_MODEL_URL = '/models/traffic/sedan.glb';
-export const TAXI_MODEL_URL = '/models/traffic/taxi.glb';
-export const NEON_LANTERN_MODEL_URL = '/models/city/neon_lantern.glb';
+export const CAR_MODEL_URL = publicUrl('/models/car_sports.glb');
+export const SEDAN_MODEL_URL = publicUrl('/models/traffic/sedan.glb');
+export const TAXI_MODEL_URL = publicUrl('/models/traffic/taxi.glb');
+export const NEON_LANTERN_MODEL_URL = publicUrl('/models/city/neon_lantern.glb');
 export const CAR_MODEL_LENGTH = 4.5;
 export const NEON_LANTERN_MODEL_HEIGHT = 4.8;
 

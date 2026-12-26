@@ -1,3 +1,4 @@
+import { publicUrl } from '../baseUrl';
 import { AudioManager } from './AudioManager';
 import type { GameMode, RaceAudio, RouteId, TimeOfDay } from '../game/types';
 
@@ -283,7 +284,7 @@ export class GameAudioManager implements RaceAudio {
     const context = this.context;
     if (!context) return null;
     const promise = (async () => {
-      const response = await fetch(`/audio/${file}`);
+      const response = await fetch(publicUrl(`audio/${file}`));
       // Capacitor's custom iOS scheme can report status 0 for a successful local read.
       if (!response.ok && response.status !== 0) {
         console.warn(`[Neon Audio] ${file} returned HTTP ${response.status}`);
