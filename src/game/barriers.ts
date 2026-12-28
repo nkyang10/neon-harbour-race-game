@@ -41,8 +41,6 @@ export function barrierWall(
   wall.name = name;
   wall.position.set(rect.x, height / 2 + 0.2, rect.z);
   wall.rotation.y = rect.yaw;
-  wall.castShadow = true;
-  wall.receiveShadow = true;
   return wall;
 }
 

@@ -77,6 +77,8 @@ export interface RaceGameOptions {
   timeOfDay?: TimeOfDay;
   onState: (state: RaceState) => void;
   onEvent: (event: GameEvent) => void;
+  /** Combined keyboard, touch and gyro steering in the range -1..1. */
+  onSteer?: (steer: number) => void;
 }
 
 export const DEFAULT_RACE_STATE: RaceState = {

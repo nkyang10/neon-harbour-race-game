@@ -1,10 +1,21 @@
 import { GameAudioManager } from './audio/GameAudioManager';
 import type { VoiceLanguage } from './audio/GameAudioManager';
 import { MotionController } from './game/MotionController';
-import { CAR_OPTIONS } from './game/Cars';
 import { RaceGame } from './game/RaceGame';
 import { DEFAULT_RACE_STATE } from './game/types';
 import type { CarId, GameMode, GamePhase, Quality, RaceState, RouteId, TimeOfDay, TouchControl } from './game/types';
+import {
+  SETTING_KEYS,
+  getStoredSetting,
+  parseCar,
+  parseMuted,
+  parseQuality,
+  parseRoute,
+  parseTimeOfDay,
+  parseVoiceLanguage,
+  parseVolume,
+  setStoredSetting,
+} from './settings';
 import { GameUI } from './ui/GameUI';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas');
@@ -16,19 +27,16 @@ if (!canvas || !uiRoot) {
 
 const audio = new GameAudioManager();
 let currentState: RaceState = { ...DEFAULT_RACE_STATE };
-let quality: Quality = (localStorage.getItem('neon-harbour-quality') as Quality) || 'high';
-const storedCar = localStorage.getItem('neon-harbour-car');
-let car: CarId = CAR_OPTIONS.some((option) => option.id === storedCar) ? storedCar as CarId : 'neon';
-const storedRoute = localStorage.getItem('neon-harbour-route');
-let route: RouteId = storedRoute === 'causeway' || storedRoute === 'central' ? storedRoute : 'harbour';
-const storedTimeOfDay = localStorage.getItem('neon-harbour-time-of-day');
-let timeOfDay: TimeOfDay = storedTimeOfDay === 'day' ? 'day' : 'night';
-let muted = localStorage.getItem('neon-harbour-muted') === 'true';
-let volume = Number(localStorage.getItem('neon-harbour-volume') ?? 0.65);
-const storedVoiceLanguage = localStorage.getItem('neon-harbour-voice-language');
-const voiceLanguage: VoiceLanguage = storedVoiceLanguage === 'yue' || storedVoiceLanguage === 'en'
-  ? storedVoiceLanguage
-  : navigator.language.toLowerCase().startsWith('zh') ? 'yue' : 'en';
+let quality: Quality = parseQuality(getStoredSetting(SETTING_KEYS.quality));
+let car: CarId = parseCar(getStoredSetting(SETTING_KEYS.car));
+let route: RouteId = parseRoute(getStoredSetting(SETTING_KEYS.route));
+let timeOfDay: TimeOfDay = parseTimeOfDay(getStoredSetting(SETTING_KEYS.timeOfDay));
+let muted = parseMuted(getStoredSetting(SETTING_KEYS.muted));
+let volume = parseVolume(getStoredSetting(SETTING_KEYS.volume));
+const voiceLanguage: VoiceLanguage = parseVoiceLanguage(
+  getStoredSetting(SETTING_KEYS.voiceLanguage),
+  navigator.language,
+);
 
 audio.setVolume(volume);
 audio.setMuted(muted);
@@ -72,25 +80,22 @@ const ui = new GameUI(uiRoot, {
   },
   onQuit: () => {
     game.quit();
-    audio.stopMusic();
-    audio.startMenuMusic();
-    audio.setAmbience(route, timeOfDay);
   },
   onPause: () => game.pause(),
   onQualityChange: (nextQuality) => {
     quality = nextQuality;
-    localStorage.setItem('neon-harbour-quality', quality);
+    setStoredSetting(SETTING_KEYS.quality, quality);
     game.setQuality(quality);
   },
   onCarChange: (nextCar) => {
     car = nextCar;
-    localStorage.setItem('neon-harbour-car', car);
+    setStoredSetting(SETTING_KEYS.car, car);
     game.setCar(car);
     ui.setSettings({ car });
   },
   onRouteChange: (nextRoute) => {
     route = nextRoute;
-    localStorage.setItem('neon-harbour-route', route);
+    setStoredSetting(SETTING_KEYS.route, route);
     game.setRoute(route);
     ui.setSettings({ route });
     audio.setMusicContext(route, timeOfDay);
@@ -98,7 +103,7 @@ const ui = new GameUI(uiRoot, {
   },
   onTimeOfDayChange: (nextTimeOfDay) => {
     timeOfDay = nextTimeOfDay;
-    localStorage.setItem('neon-harbour-time-of-day', timeOfDay);
+    setStoredSetting(SETTING_KEYS.timeOfDay, timeOfDay);
     game.setTimeOfDay(timeOfDay);
     ui.setSettings({ timeOfDay });
     audio.setMusicContext(route, timeOfDay);
@@ -115,12 +120,12 @@ const ui = new GameUI(uiRoot, {
   },
   onVolumeChange: (nextVolume) => {
     volume = nextVolume;
-    localStorage.setItem('neon-harbour-volume', String(volume));
+    setStoredSetting(SETTING_KEYS.volume, String(volume));
     audio.setVolume(volume);
   },
   onMuteChange: (nextMuted) => {
     muted = nextMuted;
-    localStorage.setItem('neon-harbour-muted', String(muted));
+    setStoredSetting(SETTING_KEYS.muted, String(muted));
     audio.setMuted(muted);
   },
   onTouch: (control: TouchControl, value: number | boolean) => {
@@ -137,6 +142,7 @@ game = new RaceGame(canvas, {
   car,
   route,
   timeOfDay,
+  onSteer: (value) => ui.setSteer(value),
   onState: (state) => {
     const previousPhase = currentState.phase;
     currentState = state;
@@ -160,7 +166,6 @@ game = new RaceGame(canvas, {
 motion = new MotionController(
   (value) => {
     game.setGyroSteer(value);
-    ui.setSteer(value);
   },
   (status) => ui.setGyroStatus(status),
 );
@@ -183,10 +188,14 @@ const togglePause = () => {
   }
 };
 
-const unlockAudio = () => {
+const unlockAudio = (event: Event) => {
+  // A first tap on START belongs to the race. Do not start menu music or the
+  // intro voice line for that same gesture; onStart switches to race music.
+  const target = event.target;
+  const startsRace = target instanceof Element && target.closest('[data-action="start"]') !== null;
   void audio.unlock().then(() => {
     audio.setAmbience(route, timeOfDay);
-    if (currentState.phase === 'menu') {
+    if (!startsRace && currentState.phase === 'menu') {
       audio.startMenuMusic();
       audio.playVoice('intro', voiceLanguage);
     }
@@ -200,21 +209,21 @@ window.addEventListener('keydown', (event) => {
   if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
     return;
   }
-  if (event.code === 'KeyP') {
+  if (event.code === 'KeyP' && !event.repeat) {
     event.preventDefault();
     togglePause();
   }
-  if (event.code === 'KeyR' && currentState.phase !== 'menu') {
+  if (event.code === 'KeyR' && !event.repeat && currentState.phase !== 'menu') {
     event.preventDefault();
     if (gyroDefault) void motion.enable();
     motion.calibrate();
     void audio.unlock();
     game.restart();
   }
-  if (event.code === 'KeyM') {
+  if (event.code === 'KeyM' && !event.repeat) {
     muted = !muted;
     audio.setMuted(muted);
-    localStorage.setItem('neon-harbour-muted', String(muted));
+    setStoredSetting(SETTING_KEYS.muted, String(muted));
     ui.setSettings({ muted });
   }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {

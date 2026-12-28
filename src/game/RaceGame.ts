@@ -72,7 +72,8 @@ function normalizeAngle(angle: number): number {
   return THREE.MathUtils.euclideanModulo(angle + Math.PI, Math.PI * 2) - Math.PI;
 }
 
-function crossedCheckpoint(previous: number, current: number, target: number): boolean {
+/** True when progress moved across a checkpoint target in the racing direction. */
+export function crossedCheckpoint(previous: number, current: number, target: number): boolean {
   if (target === 0) return previous > 0.72 && current < 0.28;
   if (previous <= current) return previous < target && current >= target;
   return target > previous || target <= current;
@@ -93,6 +94,10 @@ export class RaceGame {
   private readonly traffic: AICar[] = [];
   private trafficTemplates: TrafficModelTemplates | null = null;
   private lanternTemplate: THREE.Group | null = null;
+  private lanternMetalMaterial: THREE.MeshStandardMaterial | null = null;
+  private lanternGlowMaterial: THREE.MeshBasicMaterial | null = null;
+  private lanternGlowGeometry: THREE.SphereGeometry | null = null;
+  private lanternProceduralGeometries: THREE.BufferGeometry[] = [];
   private readonly cityProps: THREE.Group[] = [];
   private cityPropsCreated = false;
 
@@ -357,28 +362,21 @@ export class RaceGame {
     this.unbindEvents();
     this.options.audio?.stopMusic();
     this.world.dispose();
+    this.disposeLanternResources();
     this.renderer.dispose();
-
-    const geometries = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
-    const textures = new Set<THREE.Texture>();
-    this.world.scene.traverse((object) => {
-      const renderable = object as THREE.Mesh;
-      if (renderable.geometry) geometries.add(renderable.geometry);
-      const material = renderable.material as THREE.Material | THREE.Material[] | undefined;
-      if (!material) return;
-      const list = Array.isArray(material) ? material : [material];
-      for (const item of list) {
-        materials.add(item);
-        for (const value of Object.values(item)) {
-          if (value instanceof THREE.Texture) textures.add(value);
-        }
-      }
-    });
-    geometries.forEach((geometry) => geometry.dispose());
-    materials.forEach((material) => material.dispose());
-    textures.forEach((texture) => texture.dispose());
+    this.cityProps.length = 0;
     this.world.scene.clear();
+  }
+
+  private disposeLanternResources(): void {
+    this.lanternMetalMaterial?.dispose();
+    this.lanternMetalMaterial = null;
+    this.lanternGlowMaterial?.dispose();
+    this.lanternGlowMaterial = null;
+    this.lanternGlowGeometry?.dispose();
+    this.lanternGlowGeometry = null;
+    for (const geometry of this.lanternProceduralGeometries) geometry.dispose();
+    this.lanternProceduralGeometries = [];
   }
 
   private createAICar(
@@ -460,20 +458,22 @@ export class RaceGame {
   private createCityProps(): void {
     if (this.cityPropsCreated || this.disposed) return;
     this.cityPropsCreated = true;
-    const metal = new THREE.MeshStandardMaterial({
+    // Route switches rebuild the prop groups; keep their GPU resources shared
+    // so switching circuits does not accumulate materials or geometries.
+    const metal = this.lanternMetalMaterial ?? (this.lanternMetalMaterial = new THREE.MeshStandardMaterial({
       color: 0x171a24,
       metalness: 0.82,
       roughness: 0.28,
       emissive: 0x220806,
       emissiveIntensity: 0.22,
-    });
-    const glowMaterial = new THREE.MeshBasicMaterial({
+    }));
+    const glowMaterial = this.lanternGlowMaterial ?? (this.lanternGlowMaterial = new THREE.MeshBasicMaterial({
       color: 0xff6254,
       transparent: true,
       opacity: 0.58,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-    });
+    }));
     const progresses = [0.04, 0.29, 0.54, 0.79];
     for (let index = 0; index < progresses.length; index += 1) {
       const side = index % 2 === 0 ? -1 : 1;
@@ -493,11 +493,7 @@ export class RaceGame {
         if (!this.lanternTemplate) throw new Error('Lantern template unavailable');
         visual = this.lanternTemplate.clone(true);
         visual.traverse((object) => {
-          if (object instanceof THREE.Mesh) {
-            object.material = metal;
-            object.castShadow = true;
-            object.receiveShadow = true;
-          }
+          if (object instanceof THREE.Mesh) object.material = metal;
         });
       } catch {
         visual = this.createProceduralLantern(metal);
@@ -511,22 +507,28 @@ export class RaceGame {
 
   private createProceduralLantern(material: THREE.Material): THREE.Group {
     const group = new THREE.Group();
-    const add = (geometry: THREE.BufferGeometry, y: number): void => {
+    if (this.lanternProceduralGeometries.length === 0) {
+      this.lanternProceduralGeometries = [
+        new THREE.CylinderGeometry(0.28, 0.36, 0.22, 8),
+        new THREE.CylinderGeometry(0.09, 0.14, 3.25, 8),
+        new THREE.CylinderGeometry(0.32, 0.42, 0.82, 6),
+        new THREE.ConeGeometry(0.48, 0.32, 6),
+        new THREE.SphereGeometry(0.09, 8, 6),
+      ];
+    }
+    const heights = [0.11, 1.85, 3.75, 4.31, 4.55];
+    this.lanternProceduralGeometries.forEach((geometry, index) => {
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.y = y;
+      mesh.position.y = heights[index];
       group.add(mesh);
-    };
-    add(new THREE.CylinderGeometry(0.28, 0.36, 0.22, 8), 0.11);
-    add(new THREE.CylinderGeometry(0.09, 0.14, 3.25, 8), 1.85);
-    add(new THREE.CylinderGeometry(0.32, 0.42, 0.82, 6), 3.75);
-    add(new THREE.ConeGeometry(0.48, 0.32, 6), 4.31);
-    add(new THREE.SphereGeometry(0.09, 8, 6), 4.55);
+    });
     return group;
   }
 
   private createLanternGlow(material: THREE.MeshBasicMaterial): THREE.Group {
     const group = new THREE.Group();
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), material);
+    const geometry = this.lanternGlowGeometry ?? (this.lanternGlowGeometry = new THREE.SphereGeometry(0.28, 12, 8));
+    const core = new THREE.Mesh(geometry, material);
     core.position.y = 4.0;
     core.scale.set(1, 1.35, 1);
     core.userData.lanternGlow = true;
@@ -681,6 +683,7 @@ export class RaceGame {
     this.world.update(dt, this.elapsed, this.camera.position);
     this.updateCamera(dt);
     this.renderer.render(this.world.scene, this.camera);
+    this.options.onSteer?.(this.getPlayerControls().steer);
 
     this.stateAccumulator += dt;
     if (this.stateAccumulator >= 0.08) {

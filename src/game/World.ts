@@ -9,6 +9,11 @@ const TEXTURE_ANISOTROPY = 4;
 const GENERATED_FACADE_REPEAT_X = 2;
 const GENERATED_FACADE_REPEAT_Y = 3;
 const BUILDING_VARIANT_COUNT = 96;
+const BUILDING_VARIANT_LIMITS: Record<Quality, number> = {
+  low: 8,
+  medium: 24,
+  high: BUILDING_VARIANT_COUNT,
+};
 const BUILDING_VARIANT_WORLD_REPEAT_X = 1;
 const BUILDING_VARIANT_WORLD_REPEAT_Y = 1;
 const CITY_ASSETS = {
@@ -34,7 +39,6 @@ const CITY_ASSETS = {
     { length: BUILDING_VARIANT_COUNT },
     (_, index) => publicUrl(`/assets/realistic/city/variants/building_variant_${String(index).padStart(2, '0')}.png`),
   ),
-  macauBarrierStrip: publicUrl('/assets/scenery/armco_strip.png'),
   originalRoad: publicUrl('/assets/dark_asphalt_seamless.png'),
   originalFacade: publicUrl('/assets/neon_building_facade.png'),
   scenery: {
@@ -44,6 +48,18 @@ const CITY_ASSETS = {
     waterfront: publicUrl('/assets/scenery/tsimshatsui_pier.png'),
   },
 } as const;
+
+/**
+ * Pick evenly distributed facade variants for a quality tier. Low and medium
+ * load a small representative subset instead of all 96 512px textures at
+ * startup; high keeps the full distinct set.
+ */
+export function buildingVariantIndices(quality: Quality, count = BUILDING_VARIANT_COUNT): number[] {
+  if (count <= 0) return [];
+  const selected = Math.min(count, BUILDING_VARIANT_LIMITS[quality] ?? count);
+  if (selected >= count) return Array.from({ length: count }, (_, index) => index);
+  return Array.from({ length: selected }, (_, index) => Math.min(count - 1, Math.floor((index * count) / selected)));
+}
 
 interface BuildingPlacement {
   position: THREE.Vector3;
@@ -206,6 +222,7 @@ export class CityWorld {
   // same painted windows, shopfronts or tint. Rebuilt together with the city.
   private buildingFacadeMaterials: THREE.MeshStandardMaterial[] = [];
   private buildingVariantTextures: (THREE.Texture | null)[] = CITY_ASSETS.buildingVariants.map(() => null);
+  private readonly requestedBuildingVariants = new Set<number>();
   private buildingMaterials: THREE.MeshStandardMaterial[] = [];
   private readonly buildingDetails: THREE.Object3D[] = [];
   private readonly streetDetailMeshes: THREE.Object3D[] = [];
@@ -320,6 +337,10 @@ export class CityWorld {
     for (let index = 0; index < this.neonLights.length; index += 1) {
       this.neonLights[index].visible = this.timeOfDay === 'night'
         && (quality === 'high' ? index < 5 : quality === 'medium' ? index < 2 : false);
+    }
+    if (this.buildingFacadeMaterials.length > 0) {
+      this.releaseBuildingVariantsOutsideQuality();
+      this.loadBuildingVariantTextures();
     }
   }
 
@@ -1180,8 +1201,6 @@ export class CityWorld {
         // nothing stray renders at the world origin.
         mesh.count = index;
         mesh.instanceMatrix.needsUpdate = true;
-        mesh.receiveShadow = true;
-        mesh.castShadow = true;
         walls.add(mesh);
       }
       const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 1.22, 0.28), darkPostMaterial, segments);
@@ -1196,7 +1215,6 @@ export class CityWorld {
         postIndex += 1;
       }
       posts.instanceMatrix.needsUpdate = true;
-      posts.castShadow = true;
       walls.add(posts);
     }
     this.scene.add(walls);
@@ -1624,32 +1642,61 @@ export class CityWorld {
   }
 
   /** 30 distinct per-building facade textures; each maps to one material slot. */
-  private loadBuildingVariantTextures(loader: THREE.TextureLoader): void {
+  private loadBuildingVariantTextures(loader?: THREE.TextureLoader): void {
     const count = CITY_ASSETS.buildingVariants.length;
     if (count === 0) return;
-    CITY_ASSETS.buildingVariants.forEach((path, index) => {
-      this.loadTextureWithFallback(loader, [path], (texture) => {
+    let textureLoader = loader;
+    for (const index of buildingVariantIndices(this.quality, count)) {
+      if (this.requestedBuildingVariants.has(index)) continue;
+      if (!textureLoader) {
+        try {
+          textureLoader = new THREE.TextureLoader();
+        } catch {
+          return;
+        }
+      }
+      // Mark before loading so concurrent setQuality/loadGeneratedTextures
+      // calls cannot request the same variant twice.
+      this.requestedBuildingVariants.add(index);
+      const path = CITY_ASSETS.buildingVariants[index];
+      this.loadTextureWithFallback(textureLoader, [path], (texture) => {
         configureColorTexture(texture, BUILDING_VARIANT_WORLD_REPEAT_X, BUILDING_VARIANT_WORLD_REPEAT_Y);
         texture.wrapS = THREE.ClampToEdgeWrapping;
         texture.wrapT = THREE.ClampToEdgeWrapping;
         texture.repeat.set(1, 1);
         texture.needsUpdate = true;
-        this.buildingVariantTextures[index] = texture;
         this.applyBuildingVariantTexture(index, texture);
       });
-    });
+    }
   }
 
-  /** Assign a distinct texture to every building material mapped to this variant. */
+  /** Drop facade textures that the current quality tier no longer uses. */
+  private releaseBuildingVariantsOutsideQuality(): void {
+    const keep = new Set(buildingVariantIndices(this.quality, CITY_ASSETS.buildingVariants.length));
+    const released: THREE.Texture[] = [];
+    for (let index = 0; index < this.buildingVariantTextures.length; index += 1) {
+      if (keep.has(index)) continue;
+      const texture = this.buildingVariantTextures[index];
+      this.buildingVariantTextures[index] = null;
+      this.requestedBuildingVariants.delete(index);
+      if (texture) released.push(texture);
+    }
+    this.applyBuildingVariants();
+    for (const texture of released) this.releaseTexture(texture);
+  }
+
+  /** Assign this variant to its slot and refresh every building facade. */
   private applyBuildingVariantTexture(index: number, texture: THREE.Texture | null): void {
     if (!texture) return;
-    const day = this.timeOfDay === 'day';
-    const total = this.buildingFacadeMaterials.length;
-    void total;
-    const material = this.buildingFacadeMaterials[index];
-    if (!material) return;
-    // Direct 1:1 painted texture per slot; no cloned UV offsets that could
-    // make the facade read as a tiled pattern. Clamping keeps one city block
+    const allowed = buildingVariantIndices(this.quality, CITY_ASSETS.buildingVariants.length);
+    if (!allowed.includes(index)) {
+      // A previous quality tier may still finish loading after the player
+      // drops to a cheaper setting. Discard those extras immediately.
+      this.requestedBuildingVariants.delete(index);
+      this.releaseTexture(texture);
+      return;
+    }
+    // Direct 1:1 painted texture per slot; clamping keeps one city block
     // painted exactly once across its face.
     texture.wrapS = THREE.ClampToEdgeWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -1657,13 +1704,30 @@ export class CityWorld {
     texture.offset.set(0, 0);
     texture.rotation = 0;
     texture.needsUpdate = true;
-    material.map = texture;
-    material.emissiveMap = day ? null : texture;
-    material.emissiveIntensity = day ? 0 : 0.22;
-    material.roughness = day ? 0.88 : 0.72;
-    material.metalness = day ? 0.04 : 0.12;
-    material.envMapIntensity = day ? 0.2 : 0.45;
-    material.needsUpdate = true;
+    this.buildingVariantTextures[index] = texture;
+    this.applyBuildingVariants();
+  }
+
+  /**
+   * Full quality maps each facade slot to its own image. Reduced quality tiers
+   * cycle the smaller loaded set across buildings so every facade still gets a
+   * painted texture instead of collapsing back to the shared fallback.
+   */
+  private applyBuildingVariants(): void {
+    const day = this.timeOfDay === 'day';
+    const loaded = this.buildingVariantTextures.filter((texture): texture is THREE.Texture => texture !== null);
+    if (loaded.length === 0) return;
+    for (let index = 0; index < this.buildingFacadeMaterials.length; index += 1) {
+      const material = this.buildingFacadeMaterials[index];
+      const texture = this.buildingVariantTextures[index] ?? loaded[index % loaded.length];
+      material.map = texture;
+      material.emissiveMap = day ? null : texture;
+      material.emissiveIntensity = day ? 0 : 0.22;
+      material.roughness = day ? 0.88 : 0.72;
+      material.metalness = day ? 0.04 : 0.12;
+      material.envMapIntensity = day ? 0.2 : 0.45;
+      material.needsUpdate = true;
+    }
   }
 
   private loadGeneratedFacadeTextures(loader: THREE.TextureLoader): void {
@@ -1847,12 +1911,17 @@ export class CityWorld {
     // Per-building materials keep their per-slot texture clones; only the
     // day/night lighting terms are refreshed here.
     const day2 = this.timeOfDay === 'day';
+    const loadedVariants = this.buildingVariantTextures.filter((texture): texture is THREE.Texture => texture !== null);
     for (let index = 0; index < this.buildingFacadeMaterials.length; index += 1) {
       const material = this.buildingFacadeMaterials[index];
+      const variant = this.buildingVariantTextures[index]
+        ?? (loadedVariants.length > 0 ? loadedVariants[index % loadedVariants.length] : null);
+      if (variant) material.map = variant;
       material.emissiveMap = day2 || !material.map ? null : material.map;
       material.emissiveIntensity = day2 ? 0 : 0.22;
       material.roughness = day2 ? 0.88 : 0.72;
       material.metalness = day2 ? 0.04 : 0.12;
+      material.envMapIntensity = day2 ? 0.2 : 0.45;
       material.needsUpdate = true;
     }
   }

@@ -21,6 +21,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import random
 import sys
 import tempfile
@@ -36,7 +37,10 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "assets" / "scenery"
 SRC = ROOT / "scenery-generation" / "source"
-HELPER = Path("/Users/mark/.dsh/skills/comfyui/scripts/comfyui.py")
+HELPER = Path(os.environ.get(
+    "NEON_COMFYUI_HELPER",
+    str(Path.home() / ".dsh/skills/comfyui/scripts/comfyui.py"),
+)).expanduser()
 URL = "http://192.168.1.162:8188"
 R = Image.Resampling.LANCZOS
 TAU = math.tau

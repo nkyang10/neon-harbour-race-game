@@ -26,7 +26,10 @@ MODEL_DIR = ROOT / "public" / "models"
 REFERENCE = ROOT / "public" / "assets" / "realistic" / "car" / "car_reference.png"
 FINAL_GLB = MODEL_DIR / "car_sports.glb"
 MANIFEST = MODEL_DIR / "car_3d_manifest.json"
-HELPER = Path("/Users/mark/.dsh/skills/comfyui/scripts/comfyui.py")
+HELPER = Path(os.environ.get(
+    "NEON_COMFYUI_HELPER",
+    str(Path.home() / ".dsh/skills/comfyui/scripts/comfyui.py"),
+)).expanduser()
 DEFAULT_URL = "http://192.168.1.162:8188"
 
 REFERENCE_PROMPT = (

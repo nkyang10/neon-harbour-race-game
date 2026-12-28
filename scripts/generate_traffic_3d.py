@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import shutil
 import struct
 import sys
@@ -25,7 +26,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TRAFFIC_MODEL_DIR = ROOT / "public" / "models" / "traffic"
 TRAFFIC_REFERENCE_DIR = ROOT / "public" / "assets" / "realistic" / "traffic"
 TRAFFIC_MANIFEST = TRAFFIC_MODEL_DIR / "traffic_3d_manifest.json"
-HELPER = Path("/Users/mark/.dsh/skills/comfyui/scripts/comfyui.py")
+HELPER = Path(os.environ.get(
+    "NEON_COMFYUI_HELPER",
+    str(Path.home() / ".dsh/skills/comfyui/scripts/comfyui.py"),
+)).expanduser()
 DEFAULT_URL = "http://192.168.1.162:8188"
 
 COMMON_NEGATIVE = (

@@ -40,11 +40,31 @@ describe('full-screen game layout', () => {
     expect(gameUI).toContain('data-touch="throttle"');
   });
 
-  it('locks an active touch pointer and suppresses drag-generated clicks', () => {
-    expect(gameUI).toContain('this.activeTouches.size > 0');
+  it('allows simultaneous touch pointers while suppressing drag-generated clicks', () => {
+    expect(gameUI).toContain('this.activeTouches.has(event.pointerId)');
+    expect(gameUI).not.toContain('this.activeTouches.size > 0');
     expect(gameUI).toContain('handlePointerMove');
     expect(gameUI).toContain('suppressClickUntil');
     expect(gameUI).toContain('releasePointerCapture');
+  });
+
+  it('keeps the HUD pause button available in short landscape viewports', () => {
+    const compact = css.match(/@media \(orientation: landscape\) and \(max-height: 600px\) \{([\s\S]*?)\n\}\n\n@media/)?.[1] ?? '';
+    expect(compact).toContain('grid-template-columns: 1fr auto auto');
+    expect(compact).toContain('.nh-icon-button { display: grid;');
+    expect(compact).not.toContain('.nh-icon-button { display: none; }');
+  });
+
+  it('honors iOS safe-area insets for HUD and touch controls', () => {
+    expect(css).toContain('env(safe-area-inset-left');
+    expect(css).toContain('env(safe-area-inset-bottom');
+    expect(css).toContain('var(--nh-safe-left)');
+    expect(css).toContain('var(--nh-safe-bottom)');
+  });
+
+  it('declares motion permission text for iOS gyro access', () => {
+    expect(infoPlist).toContain('<key>NSMotionUsageDescription</key>');
+    expect(infoPlist).toContain('steer your car');
   });
 
   it('offers selectable cars and characters in the menu', () => {

@@ -490,7 +490,7 @@ export class GameUI {
     return Number.isFinite(steer) ? steer : 0;
   }
 
-  /** Called with the live steering value from gyro or keyboard/touch input. */
+  /** Called with the live steering value from gyro, keyboard or touch input. */
   setSteer(steer: number): void {
     this.root.dataset.steer = String(Number.isFinite(steer) ? Math.max(-1, Math.min(1, steer)) : 0);
     this.updateTurnCue();
@@ -505,7 +505,9 @@ export class GameUI {
 
   /** Reflect saved settings without emitting change callbacks back to the controller. */
   setSettings(settings: UISettings): void {
-    if (settings.volume !== undefined) this.volume = clamp(settings.volume, 0, 1);
+    if (settings.volume !== undefined && Number.isFinite(settings.volume)) {
+      this.volume = clamp(settings.volume, 0, 1);
+    }
     if (settings.muted !== undefined) this.muted = settings.muted;
     if (settings.quality === 'low' || settings.quality === 'medium' || settings.quality === 'high') {
       this.quality = settings.quality;
@@ -847,7 +849,7 @@ export class GameUI {
       element.textContent = route.description;
     });
     this.root.querySelectorAll<HTMLElement>('[data-time-description]').forEach((element) => {
-      element.textContent = this.timeOfDay === 'day' ? 'Clear daylight and softer shadows' : 'Neon lights and wet-harbour reflections';
+      element.textContent = this.timeOfDay === 'day' ? 'Clear daylight and bright harbour reflections' : 'Neon lights and wet-harbour reflections';
     });
     this.root.querySelectorAll<HTMLElement>('[data-time-footer]').forEach((element) => {
       element.textContent = this.timeOfDay === 'day' ? 'NH // DAY RUN' : 'NH // NIGHT RUN';
@@ -888,13 +890,6 @@ export class GameUI {
 
   private handleClick = (event: MouseEvent): void => {
     if (performance.now() < this.suppressClickUntil) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    // Do not let a second tap or a drag-generated click activate another UI
-    // action while the owning touch is still held.
-    if (this.activeTouches.size > 0) {
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -983,8 +978,9 @@ export class GameUI {
   private handleKeyDown = (event: KeyboardEvent): void => {
     const target = this.eventElement(event.target);
     if (target?.closest('input, select, textarea')) return;
+    if (event.repeat) return;
     if (event.defaultPrevented || event.key !== 'Escape') return;
-    if (this.state.phase === 'racing') {
+    if (this.state.phase === 'racing' || this.state.phase === 'countdown') {
       event.preventDefault();
       this.callbacks.onPause();
     } else if (this.state.phase === 'paused') {
@@ -999,13 +995,11 @@ export class GameUI {
 
   private handlePointerDown = (event: PointerEvent): void => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    // One pointer owns the controls until release. This prevents dragging GO
-    // onto another button from activating it without releasing GO.
-    if (this.activeTouches.size > 0) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
+    // Each pointer independently owns the pedal it pressed until release.
+    // Multiple pointers are allowed so throttle, nitro and drift can be held
+    // together; pointer capture and drag-click suppression prevent a drag from
+    // activating another control with the same finger.
+    if (this.activeTouches.has(event.pointerId)) return;
     const target = this.eventElement(event.target);
     const button = target?.closest<HTMLButtonElement>('[data-touch]');
     if (!button || !this.root.contains(button) || !this.isTouchControl(button.dataset.touch)) return;

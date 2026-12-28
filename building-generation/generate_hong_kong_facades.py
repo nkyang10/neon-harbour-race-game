@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -25,7 +26,10 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "public" / "assets" / "realistic" / "city"
 SOURCE = ROOT / "building-generation" / "source"
-HELPER = Path("/Users/mark/.dsh/skills/comfyui/scripts/comfyui.py")
+HELPER = Path(os.environ.get(
+    "NEON_COMFYUI_HELPER",
+    str(Path.home() / ".dsh/skills/comfyui/scripts/comfyui.py"),
+)).expanduser()
 URL = "http://192.168.1.162:8188"
 SIZE = 1024
 DATA_SIZE = 512

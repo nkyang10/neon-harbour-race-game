@@ -5,6 +5,16 @@ import type { GameMode, RaceAudio, RouteId, TimeOfDay } from '../game/types';
 export type VoiceLine = 'intro' | 'go' | 'finalLap' | 'newRecord';
 export type VoiceLanguage = 'en' | 'yue';
 
+/**
+ * Ambience coverage is incomplete: every daytime route uses the Causeway day
+ * bed, and Causeway night reuses the Harbour night bed.
+ */
+export function ambienceTrackFor(route: RouteId, timeOfDay: TimeOfDay): string {
+  if (timeOfDay === 'day') return 'ambience_causeway_day.wav';
+  if (route === 'central') return 'ambience_central_night.wav';
+  return 'ambience_harbour_night.wav';
+}
+
 type SoundName = Parameters<RaceAudio['play']>[0];
 
 interface LoopHandle {
@@ -27,6 +37,8 @@ const EVENT_FILES: Record<SoundName, string> = {
 const VOICE_FILES: Record<VoiceLine, Record<VoiceLanguage, string>> = {
   intro: { en: 'voice_intro_en.wav', yue: 'voice_intro_yue.wav' },
   go: { en: 'voice_go_en.wav', yue: 'voice_go_yue.wav' },
+  // Cantonese final-lap and new-record lines are not generated yet, so both
+  // languages currently share the English recordings.
   finalLap: { en: 'voice_final_lap_en.wav', yue: 'voice_final_lap_en.wav' },
   newRecord: { en: 'voice_new_record_en.wav', yue: 'voice_new_record_en.wav' },
 };
@@ -427,9 +439,7 @@ export class GameAudioManager implements RaceAudio {
   }
 
   private selectAmbienceTrack(): string {
-    if (this.timeOfDay === 'day') return 'ambience_causeway_day.wav';
-    if (this.route === 'central') return 'ambience_central_night.wav';
-    return 'ambience_harbour_night.wav';
+    return ambienceTrackFor(this.route, this.timeOfDay);
   }
 
   private startAmbience(): void {

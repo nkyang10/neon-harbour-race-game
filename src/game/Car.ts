@@ -278,8 +278,11 @@ export class RaceCar {
     if (!template) {
       if (this.model) this.visual.remove(this.model);
       this.model = null;
-      this.modelMaterial?.dispose();
-      this.modelMaterial = null;
+      if (this.modelMaterial) {
+        this.paintMaterials.delete(this.modelMaterial);
+        this.modelMaterial.dispose();
+        this.modelMaterial = null;
+      }
       this.proceduralBody.visible = true;
       for (const wheel of this.wheels) wheel.visible = true;
       return;
@@ -304,8 +307,6 @@ export class RaceCar {
     this.modelMaterial = paint;
     for (const mesh of meshes) {
       mesh.material = paint;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
     }
 
     this.proceduralBody.visible = false;

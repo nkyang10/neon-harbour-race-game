@@ -71,7 +71,8 @@ python3 scripts/generate_assets.py --only facade
 ```
 
 The script uses the ComfyUI skill's standard-library HTTP client at
-`/Users/mark/.dsh/skills/comfyui/scripts/comfyui.py`. It validates models and
+`~/.dsh/skills/comfyui/scripts/comfyui.py` by default; set
+`NEON_COMFYUI_HELPER` to point at another checkout of that helper. It validates models and
 node schemas before queueing, checks `node_errors`, waits for history
 completion, downloads outputs, and writes the final filenames. The texture
 postprocess is implemented in the same script with Python's standard library;

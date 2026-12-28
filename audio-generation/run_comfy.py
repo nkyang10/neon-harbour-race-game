@@ -53,6 +53,9 @@ def main() -> int:
     except urllib.error.HTTPError as exc:
         print('QUEUE ERROR', exc.code, exc.read().decode('utf-8', 'replace')[:4000])
         return 1
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        print('QUEUE ERROR', exc)
+        return 1
 
     prompt_id = result.get('prompt_id')
     print('queued', prompt_id, 'node_errors', result.get('node_errors'), flush=True)
@@ -61,8 +64,13 @@ def main() -> int:
 
     deadline = time.monotonic() + args.timeout
     while time.monotonic() < deadline:
-        with urllib.request.urlopen(base + '/api/history/' + prompt_id, timeout=30) as response:
-            history = json.load(response)
+        try:
+            with urllib.request.urlopen(base + '/api/history/' + prompt_id, timeout=30) as response:
+                history = json.load(response)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
+            print('POLL ERROR', exc, flush=True)
+            time.sleep(args.poll_interval)
+            continue
         item = history.get(prompt_id)
         if item:
             status = item.get('status', {})
@@ -85,10 +93,16 @@ def main() -> int:
                         'subfolder': output.get('subfolder', ''),
                         'type': output.get('type', 'output'),
                     })
-                    target = args.output_dir / (output['filename'] or f'audio-{index}')
+                    # ComfyUI reports filenames; never let one escape the output directory.
+                    safe_name = Path(output.get('filename') or f'audio-{index}').name or f'audio-{index}'
+                    target = args.output_dir / safe_name
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    with urllib.request.urlopen(base + '/api/view?' + query, timeout=120) as response:
-                        target.write_bytes(response.read())
+                    try:
+                        with urllib.request.urlopen(base + '/api/view?' + query, timeout=120) as response:
+                            target.write_bytes(response.read())
+                    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
+                        print('DOWNLOAD ERROR', safe_name, exc, flush=True)
+                        return 3
                     print('downloaded', target, target.stat().st_size, flush=True)
                 return 0
         time.sleep(args.poll_interval)

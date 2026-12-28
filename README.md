@@ -27,7 +27,9 @@ npm run preview
 - **R** — restart the current race
 - **M** — mute
 
-Touch controls appear on mobile and small screens. The game includes Street Race, Time Attack, and Drift modes, AI rivals, traffic, checkpoints, laps, drift scoring, and locally saved best times and settings.
+Touch controls appear on mobile and small screens. Hold GO together with NITRO or DRIFT; each pedal accepts its own finger. The game includes Street Race, Time Attack, and Drift modes, AI rivals, traffic, checkpoints, laps, drift scoring, and locally saved best times and settings.
+
+Cantonese voice currently covers the intro and start lines. Final-lap and new-record lines fall back to English. Daytime ambience uses the Causeway bed on every circuit, and Causeway night reuses the Harbour night bed.
 
 The menu also includes **Day/Night lighting** and three selectable circuits: **Harbour Loop**, **Causeway Run**, and **Central Cross**. Best times are saved separately for each route and race mode.
 

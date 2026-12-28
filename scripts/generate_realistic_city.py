@@ -26,7 +26,10 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "public" / "assets" / "realistic" / "city"
-HELPER = Path("/Users/mark/.dsh/skills/comfyui/scripts/comfyui.py")
+HELPER = Path(os.environ.get(
+    "NEON_COMFYUI_HELPER",
+    str(Path.home() / ".dsh/skills/comfyui/scripts/comfyui.py"),
+)).expanduser()
 DEFAULT_URL = "http://192.168.1.162:8188"
 
 MODEL = {

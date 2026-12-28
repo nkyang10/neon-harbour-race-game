@@ -28,6 +28,7 @@ describe('RaceCar physics', () => {
     const telemetry = car.update(1 / 60, controls());
     expect(Number.isFinite(telemetry.speed)).toBe(true);
     expect(Number.isFinite(telemetry.lateralSpeed)).toBe(true);
+    expect(telemetry.forwardSpeed).toBeLessThan(0);
     expect(telemetry.speed).toBeLessThan(30);
   });
 
@@ -37,9 +38,12 @@ describe('RaceCar physics', () => {
     const initialHeading = car.heading;
     car.update(1 / 60, controls({ steer: 1 }));
     expect(car.heading).toBe(initialHeading);
-    for (let i = 0; i < 90; i += 1) car.update(1 / 60, controls({ throttle: 1, steer: 1, drift: true }));
+    let telemetry = car.update(1 / 60, controls({ throttle: 1, steer: 1, drift: true }));
+    for (let i = 0; i < 90; i += 1) telemetry = car.update(1 / 60, controls({ throttle: 1, steer: 1, drift: true }));
     expect(Math.abs(car.heading - initialHeading)).toBeGreaterThan(0.1);
     expect(Number.isFinite(car.velocity.length())).toBe(true);
+    expect(telemetry.drifting).toBe(true);
+    expect(Math.abs(telemetry.lateralSpeed)).toBeGreaterThan(2.2);
   });
 
   it('allows low-speed steering to escape an obstacle', () => {
