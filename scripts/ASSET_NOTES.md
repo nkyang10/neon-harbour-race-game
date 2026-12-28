@@ -58,7 +58,7 @@ CFG `1.0`, and the verified local Z-Image Turbo stack:
 
 ## Regeneration
 
-From `/Users/mark/Developer/ios-race-car-game`:
+From the repository root:
 
 ```bash
 # Regenerate all three assets and rewrite public/assets/manifest.json.

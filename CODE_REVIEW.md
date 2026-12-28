@@ -1,12 +1,36 @@
-# Neon Harbour — Full Code Review (Current Working Tree)
+# Neon Harbour — Full Code Review and Follow-up Fix Round
 
 **Date:** 2026-12-28
 **Repository:** `/Users/mark/Developer/ios-race-car-game`
 **Scope:** All hand-written TypeScript/CSS/HTML, tests, iOS Swift wrapper/plist, Xcode/Capacitor config, CI workflow, and Python asset-generation scripts. Generated assets (`public/assets`, `public/models`, `public/audio`), `dist/`, `node_modules/`, `.derived-data/`, and `comfyui-output/` were inspected for references and sizes, not reviewed as code.
 
-**Result:** The uncommitted fixes resolve most of the previous review. Automated checks and a headless-Chrome runtime smoke test pass. One **High** control defect remains: keyboard steering is inverted (D/→ turns the car screen-left). Two **Medium** issues are new/remaining: a CSS font shorthand overrides every button's typography (overlapping mobile pedal labels), and default high quality still eagerly loads all 96 facade textures. Several Low-severity mobile, keyboard, audio, resource-loading and tooling issues are listed below.
+**Pre-fix review result (snapshot a26a709):** The uncommitted fixes resolved most of the previous review. One **High** control defect remained: keyboard steering was inverted (D/→ turned the car screen-left). Two **Medium** issues were new/remaining: a CSS font shorthand overrode every button's typography (overlapping mobile pedal labels), and default high quality still eagerly loaded all 96 facade textures. The findings below document that pre-fix snapshot and remain as the review record.
 
-## Verification baseline
+## Fix round applied — 2026-12-28
+
+All High/Medium findings and the actionable Low/Nits were fixed on top of `a26a709`, then verified by an independent read-only reviewer plus live headless-Chrome regression checks.
+
+| ID | Status | Resolution and evidence |
+| --- | --- | --- |
+| H-1 | **Fixed** | `keyboardSteer()` maps A/← to `+1` (screen-left) and D/→ to `-1` (screen-right); chase-camera NDC tests added in `tests/steering.test.ts`. Live browser: holding D now sets `steer="-1"`, shows the right-pointing cue, and turns screen-right. Gyro axis sign still needs physical-device confirmation (documented in `MotionController.ts`). |
+| M-1 | **Fixed** | Button font reset now inherits only `font-family`; component sizes/weights apply. Chrome computed styles: START 12 px/850, secondary 11 px/850, mute 9 px/800; mobile pedals 6–11 px and fit their buttons without overlap. |
+| M-2 | **Fixed** | `recommendedQuality()` returns `medium` for touch/mobile and `high` for desktop; `parseQuality` and `RaceGame` use it only as the missing/invalid fallback, so explicit stored settings still win. Mobile first-run requested 24 variants and selected Medium; desktop first-run remained High/96. |
+| L-1 | **Fixed** | Drag suppression is per-pointer (`draggedPointers`/`releasedPointers` + click pointer id); a rolled GO finger no longer suppresses a pause tap from another pointer. Behavioral pointer-sequence tests added. |
+| L-2 | **Fixed** | `.nh-gear` no longer re-applies safe-area vars inside `.nh-hud__right`; notched emulation now aligns it to the card's right edge. Compact `.nh-hud__left` is 56 px, measured 4 px below the 52 px top bar. |
+| L-3 | **Fixed** | Space activates focused buttons (verified focused START); arrows/Space defaults are only swallowed during live racing/countdown on non-interactive targets. P and Escape work after focus enters a range/select/button. |
+| L-4 | **Fixed** | Active voice tracking + `stopVoice()` cancels pending/active intro; one shared first-gesture guard removes both listeners; existing music loops stop before uncached track loading; engine/skid audio zeroes at race reset/start. Audio transition tests added. |
+| L-5 | **Fixed** | Empty `state.message` hides the banner and clears its timer immediately; pause→resume has no lingering PAUSED pill (browser verified). |
+| L-6 | **Fixed** | Extracted `BuildingVariantManager`: token-tracked in-flight requests survive tier changes, deferred textures are remapped before release, failures retry on next `setQuality`, rapid toggles/duplicates are deduped/disposed. 14 lifecycle tests added. |
+| L-7 | **Fixed substantially** | Added a runtime `RaceGame` harness (fake World/WebAudio), real audio-transition tests, World manager lifecycle tests, screen-space steering tests and UI behavior/style tests. Full suite grew 17/67 → 22/126; remaining source-string checks are supplementary. |
+| L-8 | **Fixed** | Scenery file relabelled/documented as WIP with a real `--only` CLI and no fake ComfyUI claims; `--only` failures preserve old manifest entries; HK generator falls back if the server probe fails; helper loading is guarded and documented; `run_comfy.py` filters unsafe/duplicate names and catches HTTP/OS errors; car manifest paths are repo-relative; PWA icons added (192/512 + full-bleed maskable variants); `@types/node` is explicit. |
+| L-9 | **Fixed** | Pages concurrency now uses `cancel-in-progress: false`. |
+| Nits | **Fixed** | Dead touch-steer paths removed; `RaceCar.dispose()`/ordered world teardown prevent shared-asset double disposal; `onSteer` deduped and phase-filtered; `crossedCheckpoint` reverse/jump semantics fixed with tests; PWA icons and `@types/node` added. **Still open:** lint configuration (N-7), physical-device gyro sign check, and the previously documented Cantonese/ambience audio coverage limitation. |
+
+**Additional hardening:** independent verification reproduced a pre-existing START hang when `audio.unlock()` never settled. `onStart` no longer awaits audio/gyro initialization; it starts the countdown immediately while those continue opportunistically. Verified with a programmatic START click in headless Chrome without autoplay bypass (entered countdown immediately).
+
+**Fix-round verification:** `npm test` 22 files/**126 tests passed**; `npx tsc --noEmit` clean; `npm run build` passes (JS 728.82 kB, gzip 192.75 kB, CSS 33.85 kB); `npm ci --dry-run` consistent; JSON/py_compile/CLI smoke checks pass; `npm run ios:sync` + simulator Release `xcodebuild` **BUILD SUCCEEDED**; live desktop/mobile browser smoke showed no JS exceptions and confirmed steering direction, Space activation, focus-aware shortcuts, message clearing, first-run defaults, safe areas, typography and two-finger GO+NITRO. Independent verifier verdict: **PASS**, no blocking regressions.
+
+## Pre-fix verification baseline (snapshot a26a709)
 
 | Check | Result |
 | --- | --- |

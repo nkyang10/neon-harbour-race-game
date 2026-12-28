@@ -67,7 +67,7 @@
       "type": "output",
       "bytes": 627058
     },
-    "file": "/Users/mark/Developer/ios-race-car-game/public/assets/realistic/car/car_reference.png",
+    "file": "public/assets/realistic/car/car_reference.png",
     "bytes": 627058,
     "workflow": {
       "1": {
@@ -248,7 +248,7 @@
       "type": "output",
       "bytes": 960128
     },
-    "file": "/Users/mark/Developer/ios-race-car-game/public/models/car_sports.glb",
+    "file": "public/models/car_sports.glb",
     "bytes": 960128,
     "glb_validation": {
       "bytes": 960128,

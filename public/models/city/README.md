@@ -55,3 +55,7 @@ python3 scripts/generate_city_prop_3d.py --timeout 3600
 python3 scripts/generate_city_prop_3d.py --only reference
 python3 scripts/generate_city_prop_3d.py --only mesh
 ```
+
+The generator loads the ComfyUI skill's standard-library helper from
+`~/.dsh/skills/comfyui/scripts/comfyui.py` by default; set
+`NEON_COMFYUI_HELPER` to point at another checkout.

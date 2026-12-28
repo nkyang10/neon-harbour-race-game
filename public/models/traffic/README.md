@@ -73,3 +73,7 @@ python3 scripts/generate_traffic_3d.py --asset sedan --only reference
 python3 scripts/generate_traffic_3d.py --asset sedan --only mesh
 python3 scripts/generate_traffic_3d.py --asset taxi --only all
 ```
+
+The generator loads the ComfyUI skill's standard-library helper from
+`~/.dsh/skills/comfyui/scripts/comfyui.py` by default; set
+`NEON_COMFYUI_HELPER` to point at another checkout.

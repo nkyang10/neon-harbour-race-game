@@ -9,6 +9,7 @@ import { loadCarModelTemplate, loadNeonLanternTemplate, loadTrafficModelTemplate
 import type { TrafficModelTemplates } from './ModelLoader';
 import { CityWorld } from './World';
 import { CHECKPOINT_COUNT, RaceTrack, ROAD_WIDTH, SIDEWALK_WIDTH } from './Track';
+import { recommendedQuality } from '../settings';
 import {
   driftComboCommentary,
   eventCommentary,
@@ -21,6 +22,7 @@ import { DEFAULT_RACE_STATE } from './types';
 import type {
   GameEvent,
   GameMode,
+  GamePhase,
   CarId,
   Quality,
   RouteId,
@@ -67,16 +69,111 @@ type RaceGameOptionsWithCallbacks = RaceGameOptions & {
 };
 
 const clamp = THREE.MathUtils.clamp;
+/** Largest single-frame forward progress delta accepted as real driving. */
+export const MAX_CHECKPOINT_STEP = 0.25;
 
 function normalizeAngle(angle: number): number {
   return THREE.MathUtils.euclideanModulo(angle + Math.PI, Math.PI * 2) - Math.PI;
 }
 
-/** True when progress moved across a checkpoint target in the racing direction. */
+/**
+ * True when progress moved across a checkpoint target in the racing direction.
+ * Progress grows along the circuit and wraps from 1 back to 0. Reverse motion
+ * and implausible jumps (more than a quarter of the lap) never count.
+ */
 export function crossedCheckpoint(previous: number, current: number, target: number): boolean {
-  if (target === 0) return previous > 0.72 && current < 0.28;
+  const forwardDelta = (current - previous + 1) % 1;
+  if (forwardDelta <= 0 || forwardDelta > MAX_CHECKPOINT_STEP) return false;
+  if (target === 0) return current < previous;
   if (previous <= current) return previous < target && current >= target;
   return target > previous || target <= current;
+}
+
+/**
+ * Keyboard steering in the game-wide steering convention: +1 turns the car
+ * toward screen-left in the chase view (increasing heading), -1 toward
+ * screen-right. With the camera behind the car, increasing heading rotates
+ * forward toward +X, which is screen-left, so A/Left adds +1 and D/Right
+ * subtracts 1.
+ */
+export function keyboardSteer(keys: ReadonlySet<string>): number {
+  const left = keys.has('a') || keys.has('arrowleft');
+  const right = keys.has('d') || keys.has('arrowright');
+  return (left ? 1 : 0) - (right ? 1 : 0);
+}
+
+/**
+ * Fixed chase framing: 4.6 behind the car and aimed ahead along its heading.
+ * Exported so tests can project steering through the exact camera basis the
+ * game renders with.
+ */
+export function chaseCameraDesired(
+  position: THREE.Vector3,
+  heading: number,
+  speed: number,
+): { desired: THREE.Vector3; target: THREE.Vector3 } {
+  const forward = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
+  const desired = new THREE.Vector3().copy(position).addScaledVector(forward, -4.6);
+  desired.y = 2.8;
+  const target = new THREE.Vector3().copy(position).addScaledVector(forward, 5.2 + Math.min(speed, 60) * 0.02);
+  target.y = 1.9;
+  return { desired, target };
+}
+
+export const ARROW_OR_SPACE_KEYS: ReadonlySet<string> = new Set([
+  'arrowup',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  ' ',
+]);
+
+function isElementTarget(target: EventTarget | null): target is Element {
+  return typeof Element !== 'undefined' && target instanceof Element;
+}
+
+const TEXT_INPUT_TYPES = new Set([
+  'range',
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'color',
+  'file',
+  'image',
+  'hidden',
+]);
+
+const INTERACTIVE_SELECTOR = 'button, summary, a, input, select, textarea, [contenteditable]:not([contenteditable="false"])';
+
+/** True only for targets where keystrokes are real text entry (not sliders or buttons). */
+export function isTextEntryTarget(target: EventTarget | null): boolean {
+  if (!isElementTarget(target)) return false;
+  if (typeof HTMLTextAreaElement !== 'undefined' && target instanceof HTMLTextAreaElement) return true;
+  if (typeof HTMLInputElement !== 'undefined' && target instanceof HTMLInputElement) {
+    return !TEXT_INPUT_TYPES.has(target.type.toLowerCase());
+  }
+  if (typeof HTMLElement !== 'undefined' && target instanceof HTMLElement && target.isContentEditable) return true;
+  return target.closest('[contenteditable]:not([contenteditable="false"])') !== null;
+}
+
+/** Interactive controls own their keyboard activation, scrolling and slider keys. */
+export function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!isElementTarget(target) || typeof target.closest !== 'function') return false;
+  return target.closest(INTERACTIVE_SELECTOR) !== null;
+}
+
+/**
+ * Only an active race swallows Arrow/Space browser defaults, and only when the
+ * event target is not an interactive control. This keeps Space activating a
+ * focused START/Resume button, arrow scrolling in menus and range/select
+ * keyboard interaction working while preserving steering/nitro on the canvas.
+ */
+export function shouldPreventGameDefault(phase: GamePhase, key: string, target: EventTarget | null): boolean {
+  if (isTextEntryTarget(target) || isInteractiveTarget(target)) return false;
+  if (phase !== 'racing' && phase !== 'countdown') return false;
+  return ARROW_OR_SPACE_KEYS.has(key.toLowerCase());
 }
 
 /**
@@ -115,13 +212,13 @@ export class RaceGame {
 
   private readonly keys = new Set<string>();
   private readonly touch: Record<TouchControl, number | boolean> = {
-    steer: 0,
     throttle: 0,
     brake: 0,
     nitro: false,
     drift: false,
   };
   private gyroSteer = 0;
+  private lastEmittedSteer = 0;
   private throttleHold = 0;
   private gear = 1;
   private rpm = 1000;
@@ -150,7 +247,7 @@ export class RaceGame {
   constructor(canvas: HTMLCanvasElement, options: RaceGameOptions) {
     this.canvas = canvas;
     this.options = options;
-    this.quality = options.quality ?? 'high';
+    this.quality = options.quality ?? recommendedQuality();
     this.carSpec = getCarSpec(options.car ?? 'neon');
     this.route = options.route ?? 'harbour';
     this.timeOfDay = options.timeOfDay ?? 'night';
@@ -211,6 +308,8 @@ export class RaceGame {
 
   start(mode: GameMode): void {
     if (this.disposed) return;
+    // Cancel any menu/intro voice so it cannot bleed into the countdown.
+    this.options.audio?.stopVoice?.();
     this.resetRace(mode);
     this.state.phase = 'countdown';
     this.state.countdown = 3;
@@ -257,6 +356,7 @@ export class RaceGame {
     this.state.phase = 'menu';
     this.state.message = '';
     this.state.countdown = 3;
+    this.options.audio?.stopVoice?.();
     this.options.audio?.setEngine(0, 0, 0);
     this.options.audio?.setSkid(0);
     this.options.audio?.stopMusic();
@@ -361,11 +461,19 @@ export class RaceGame {
     this.animationId = null;
     this.unbindEvents();
     this.options.audio?.stopMusic();
+    // Detach everything RaceGame owns before the world traverses the scene:
+    // shared car-template geometries and lantern resources are released once,
+    // by their actual owners, instead of by World.dispose()'s scene traversal.
+    const cars = [this.player, ...this.rivals.map((ai) => ai.car), ...this.traffic.map((ai) => ai.car)];
+    for (const car of cars) {
+      this.world.scene.remove(car.group);
+      car.dispose();
+    }
+    for (const prop of this.cityProps) this.world.scene.remove(prop);
+    this.cityProps.length = 0;
     this.world.dispose();
     this.disposeLanternResources();
     this.renderer.dispose();
-    this.cityProps.length = 0;
-    this.world.scene.clear();
   }
 
   private disposeLanternResources(): void {
@@ -569,7 +677,6 @@ export class RaceGame {
     this.finished = false;
     this.lastAnnouncedPosition = 1;
     this.keys.clear();
-    this.touch.steer = 0;
     this.touch.throttle = 0;
     this.touch.brake = 0;
     this.touch.nitro = false;
@@ -614,6 +721,10 @@ export class RaceGame {
       this.placeCar(ai.car, ai.startProgress, ai.lane);
     }
     this.updateCamera(1, true);
+    // A restart during a race must not let the previous engine/skid loops play
+    // through the countdown.
+    this.options.audio?.setEngine(0, 0, 0);
+    this.options.audio?.setSkid(0);
   }
 
   private placeCar(car: RaceCar, progress: number, lane: number): void {
@@ -635,7 +746,7 @@ export class RaceGame {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (this.isTypingTarget(event.target)) return;
+    if (isTextEntryTarget(event.target)) return;
     const key = event.key.toLowerCase();
     if (key === 'escape') {
       event.preventDefault();
@@ -647,7 +758,11 @@ export class RaceGame {
       }
       return;
     }
-    if (key === 'arrowup' || key === 'arrowdown' || key === 'arrowleft' || key === 'arrowright' || key === ' ') {
+    if (ARROW_OR_SPACE_KEYS.has(key)) {
+      // Focused controls own Space/arrows (activation, scrolling, slider
+      // adjustment); only swallow their browser defaults while racing on canvas.
+      const racing = this.state.phase === 'racing' || this.state.phase === 'countdown';
+      if (isInteractiveTarget(event.target) || !racing) return;
       event.preventDefault();
     }
     this.keys.add(key);
@@ -665,12 +780,6 @@ export class RaceGame {
     this.resize();
   };
 
-  private isTypingTarget(target: EventTarget | null): boolean {
-    return target instanceof HTMLInputElement
-      || target instanceof HTMLTextAreaElement
-      || target instanceof HTMLSelectElement;
-  }
-
   private readonly animate = (time: number): void => {
     if (this.disposed) return;
     const dt = this.lastFrameTime === 0 ? 0 : Math.min((time - this.lastFrameTime) / 1000, 0.05);
@@ -683,7 +792,7 @@ export class RaceGame {
     this.world.update(dt, this.elapsed, this.camera.position);
     this.updateCamera(dt);
     this.renderer.render(this.world.scene, this.camera);
-    this.options.onSteer?.(this.getPlayerControls().steer);
+    this.emitSteer();
 
     this.stateAccumulator += dt;
     if (this.stateAccumulator >= 0.08) {
@@ -769,10 +878,7 @@ export class RaceGame {
 
   private getPlayerControls(): CarControls {
     const key = (...names: string[]): boolean => names.some((name) => this.keys.has(name));
-    const left = key('a', 'arrowleft');
-    const right = key('d', 'arrowright');
-    let steer = (right ? 1 : 0) - (left ? 1 : 0);
-    if (typeof this.touch.steer === 'number') steer += this.touch.steer;
+    let steer = keyboardSteer(this.keys);
     steer += this.gyroSteer;
     const throttle = this.throttleHold;
     let brake = key('s', 'arrowdown') ? 1 : 0;
@@ -898,7 +1004,7 @@ export class RaceGame {
     const previous = this.lastPlayerProgress;
     const delta = (progress - previous + 1) % 1;
     this.lastPlayerProgress = progress;
-    if (delta > 0.25) return;
+    if (delta > MAX_CHECKPOINT_STEP) return;
     const target = this.nextCheckpoint / CHECKPOINT_COUNT;
     if (!crossedCheckpoint(previous, progress, target)) return;
 
@@ -1015,16 +1121,14 @@ export class RaceGame {
       desired.set(position.x + Math.sin(angle) * 18, 8, position.z + Math.cos(angle) * 18);
       target.set(position.x, 1, position.z);
     } else {
-      const forward = new THREE.Vector3(Math.sin(this.player.heading), 0, Math.cos(this.player.heading));
       const speed = this.player.velocity.length();
       // Fixed chase framing: distance and height do not grow with speed, so
       // the car stays the same size from launch through top speed instead of
       // receding as the throttle opens. Only the look-ahead target shifts a
       // touch with speed to keep the horizon ahead of the nose.
-      desired.copy(position).addScaledVector(forward, -4.6);
-      desired.y = 2.8;
-      target.copy(position).addScaledVector(forward, 5.2 + Math.min(speed, 60) * 0.02);
-      target.y = 1.9;
+      const pose = chaseCameraDesired(position, this.player.heading, speed);
+      desired.copy(pose.desired);
+      target.copy(pose.target);
     }
     const factor = snap ? 1 : 1 - Math.exp(-5 * Math.max(dt, 0));
     // Full feed-forward for the chase offset: a damped lerp toward a moving
@@ -1101,6 +1205,16 @@ export class RaceGame {
       ...this.state,
       result: this.state.result ? { ...this.state.result } : undefined,
     });
+    this.emitSteer();
+  }
+
+  /** Publish steering only when it changes and only while a race is live. */
+  private emitSteer(): void {
+    const active = this.state.phase === 'racing' || this.state.phase === 'countdown';
+    const steer = active ? this.getPlayerControls().steer : 0;
+    if (steer === this.lastEmittedSteer) return;
+    this.lastEmittedSteer = steer;
+    this.options.onSteer?.(steer);
   }
 
   private emitEvent(event: GameEvent): void {

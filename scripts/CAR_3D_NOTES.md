@@ -106,3 +106,10 @@ python3 scripts/generate_car_3d.py --timeout 3600
 ```
 
 The script writes the run report to `public/models/car_3d_manifest.json`. Both generation jobs completed without failures.
+
+The script loads the ComfyUI skill's standard-library helper from
+`~/.dsh/skills/comfyui/scripts/comfyui.py` by default; set
+`NEON_COMFYUI_HELPER` to point at another checkout. A missing helper or server
+setup error is recorded as a `setup` failure in the run report instead of
+aborting with a traceback. Manifest `file` fields are repo-relative
+(`public/...`), not absolute developer paths.

@@ -60,6 +60,21 @@ function finiteOr(value: number, fallback: number): number {
 }
 
 /**
+ * Bind pointerdown/keydown as one shared first-gesture gate: after the first
+ * event both listeners are removed, so a later keypress cannot replay unlock
+ * side effects (menu music/intro) through a second listener.
+ */
+export function bindFirstGesture(target: EventTarget, handler: (event: Event) => void): void {
+  const listener = (event: Event): void => {
+    target.removeEventListener('pointerdown', listener);
+    target.removeEventListener('keydown', listener);
+    handler(event);
+  };
+  target.addEventListener('pointerdown', listener);
+  target.addEventListener('keydown', listener);
+}
+
+/**
  * Sample-based game audio with the original procedural AudioManager as fallback.
  * The sample graph shares the procedural context for reliable iOS playback.
  */
@@ -80,6 +95,8 @@ export class GameAudioManager implements RaceAudio {
   private loading = new Map<string, Promise<AudioBuffer | null>>();
   private loops = new Set<LoopHandle>();
   private oneShots = new Set<AudioBufferSourceNode>();
+  private voiceSources = new Map<AudioBufferSourceNode, GainNode>();
+  private voiceGeneration = 0;
 
   private musicHandle: LoopHandle | null = null;
   private musicTrack: string | null = null;
@@ -153,10 +170,27 @@ export class GameAudioManager implements RaceAudio {
   playVoice(line: VoiceLine, language: VoiceLanguage = 'en'): void {
     this.duckMusic(0.65);
     const file = VOICE_FILES[line][language];
-    if (this.playSample(file, this.voiceGain, 0.82)) return;
+    const generation = this.voiceGeneration;
+    if (this.playSample(file, this.voiceGain, 0.82, true)) return;
     void this.loadSample(file).then(() => {
-      if (this.isActive() && !this.muted) this.playSample(file, this.voiceGain, 0.82);
+      // stopVoice() invalidates pending loads so an intro that was still
+      // fetching cannot start after the race has moved to countdown.
+      if (generation !== this.voiceGeneration) return;
+      if (this.isActive() && !this.muted) this.playSample(file, this.voiceGain, 0.82, true);
     });
+  }
+
+  /** Stop all active voice lines and cancel any pending voice playback. */
+  stopVoice(): void {
+    this.voiceGeneration += 1;
+    for (const [source, gain] of [...this.voiceSources]) {
+      this.voiceSources.delete(source);
+      this.oneShots.delete(source);
+      source.onended = null;
+      try { source.stop(); } catch { /* Already stopped. */ }
+      source.disconnect();
+      gain.disconnect();
+    }
   }
 
   setMuted(muted: boolean): void {
@@ -218,6 +252,7 @@ export class GameAudioManager implements RaceAudio {
 
   dispose(): void {
     this.musicRequested = false;
+    this.stopVoice();
     if (this.duckTimer) clearTimeout(this.duckTimer);
     this.duckTimer = null;
     this.procedural.dispose();
@@ -334,7 +369,7 @@ export class GameAudioManager implements RaceAudio {
     return this.coreLoading;
   }
 
-  private playSample(file: string, destination: AudioNode | null, volume: number): boolean {
+  private playSample(file: string, destination: AudioNode | null, volume: number, voice = false): boolean {
     const context = this.context;
     const buffer = this.buffers.get(file);
     if (!context || !buffer || !destination || !this.isActive() || this.muted) return false;
@@ -346,8 +381,10 @@ export class GameAudioManager implements RaceAudio {
       source.connect(gain);
       gain.connect(destination);
       this.oneShots.add(source);
+      if (voice) this.voiceSources.set(source, gain);
       source.onended = () => {
         this.oneShots.delete(source);
+        this.voiceSources.delete(source);
         source.disconnect();
         gain.disconnect();
       };
@@ -417,6 +454,7 @@ export class GameAudioManager implements RaceAudio {
     if (!this.musicRequested || !this.requestedTrack) return;
     const track = this.requestedTrack;
     if (!this.isActive()) {
+      this.stopMusicLoop();
       this.procedural.startMusic(this.musicMode);
       return;
     }
@@ -425,6 +463,10 @@ export class GameAudioManager implements RaceAudio {
       this.startMusicLoop(track);
       return;
     }
+    // Switching to an uncached track must not leave the previous loop (for
+    // example menu music) playing under the countdown while the sample loads
+    // or if the fetch fails.
+    this.stopMusicLoop();
     this.procedural.startMusic(this.musicMode);
     void this.loadSample(track).then((buffer) => {
       if (buffer && this.musicRequested && this.requestedTrack === track && this.isActive()) {

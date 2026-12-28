@@ -33,6 +33,8 @@ Cantonese voice currently covers the intro and start lines. Final-lap and new-re
 
 The menu also includes **Day/Night lighting** and three selectable circuits: **Harbour Loop**, **Causeway Run**, and **Central Cross**. Best times are saved separately for each route and race mode.
 
+On first run, graphics quality defaults to **Medium** on touch/mobile devices and **High** on desktop; you can override it in Settings. Low and Medium load a reduced set of building facade textures.
+
 ## Project structure
 
 - `src/game/` — Three.js world, vehicle physics, AI, and race logic

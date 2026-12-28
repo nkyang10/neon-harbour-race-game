@@ -27,11 +27,12 @@ function installMotionEnvironment(requestPermission?: () => Promise<'granted' | 
 describe('gyroscope steering', () => {
   it('uses calibrated portrait tilt with a dead zone', () => {
     expect(calculateGyroSteer({ beta: 10, gamma: 22 }, baseline, 0)).toBe(0);
+    // Positive output follows the game convention (+1 = screen-left).
     expect(calculateGyroSteer({ beta: 10, gamma: 55 }, baseline, 0)).toBe(1);
     expect(calculateGyroSteer({ beta: 10, gamma: -15 }, baseline, 0)).toBe(-1);
   });
 
-  it('uses the landscape axis and handles both orientations', () => {
+  it('uses the landscape axis and mirrors the sign across landscape orientations', () => {
     expect(calculateGyroSteer({ beta: 45, gamma: 20 }, baseline, 90)).toBe(-1);
     expect(calculateGyroSteer({ beta: 45, gamma: 20 }, baseline, 270)).toBe(1);
     expect(normalizeOrientation(-90)).toBe(270);

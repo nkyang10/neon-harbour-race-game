@@ -465,12 +465,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    client_class = load_comfyui_client()
-    client = client_class(args.url)
     selected = [asset for asset in ASSETS if args.only is None or asset["id"] == args.only]
     results = []
     failures = []
     try:
+        client_class = load_comfyui_client()
+        client = client_class(args.url)
         validate_models(client)
         info = client.object_info()
         for asset in selected:

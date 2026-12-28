@@ -5,6 +5,8 @@ comfyui-output/
 *.log
 .DS_Store
 .derived-data/
+__pycache__/
+*.pyc
 neon-harbour.zip
 ios/App/App/public/
 audio-generation/raw/

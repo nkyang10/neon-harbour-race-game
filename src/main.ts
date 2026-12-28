@@ -1,7 +1,11 @@
-import { GameAudioManager } from './audio/GameAudioManager';
+import { GameAudioManager, bindFirstGesture } from './audio/GameAudioManager';
 import type { VoiceLanguage } from './audio/GameAudioManager';
 import { MotionController } from './game/MotionController';
-import { RaceGame } from './game/RaceGame';
+import {
+  RaceGame,
+  isTextEntryTarget,
+  shouldPreventGameDefault,
+} from './game/RaceGame';
 import { DEFAULT_RACE_STATE } from './game/types';
 import type { CarId, GameMode, GamePhase, Quality, RaceState, RouteId, TimeOfDay, TouchControl } from './game/types';
 import {
@@ -55,11 +59,15 @@ const lockLandscape = (): void => {
 };
 
 const ui = new GameUI(uiRoot, {
-  onStart: async (mode: GameMode) => {
-    // Request motion permission before awaiting audio so iOS still sees the tap gesture.
-    const gyroReady = gyroDefault ? motion.enable() : Promise.resolve(motion.status);
-    await audio.unlock();
-    await gyroReady;
+  onStart: (mode: GameMode) => {
+    // Request gyro permission and start audio unlock inside the tap gesture,
+    // but never gate the race on either async initialization: a missing audio
+    // device or a permission prompt must not prevent the countdown starting.
+    if (gyroDefault) void motion.enable().catch(() => undefined);
+    void audio.unlock().catch(() => undefined);
+    // Stop any menu intro already playing; if unlock resolves later, the phase
+    // is already countdown/racing so the first-gesture callback skips the intro.
+    audio.stopVoice();
     audio.setMusicContext(route, timeOfDay);
     audio.setAmbience(route, timeOfDay);
     lockLandscape();
@@ -188,7 +196,9 @@ const togglePause = () => {
   }
 };
 
-const unlockAudio = (event: Event) => {
+// One shared first-gesture gate removes both pointerdown and keydown listeners,
+// so a tap followed by a keypress cannot replay menu music or the intro voice.
+bindFirstGesture(window, (event) => {
   // A first tap on START belongs to the race. Do not start menu music or the
   // intro voice line for that same gesture; onStart switches to race music.
   const target = event.target;
@@ -200,15 +210,13 @@ const unlockAudio = (event: Event) => {
       audio.playVoice('intro', voiceLanguage);
     }
   });
-};
-window.addEventListener('pointerdown', unlockAudio, { once: true });
-window.addEventListener('keydown', unlockAudio, { once: true });
+});
 
 window.addEventListener('keydown', (event) => {
   const target = event.target;
-  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
-    return;
-  }
+  // Escape/P/R/M stay available on sliders, selects and buttons; only real
+  // text-entry targets swallow shortcuts.
+  if (isTextEntryTarget(target)) return;
   if (event.code === 'KeyP' && !event.repeat) {
     event.preventDefault();
     togglePause();
@@ -226,7 +234,10 @@ window.addEventListener('keydown', (event) => {
     setStoredSetting(SETTING_KEYS.muted, String(muted));
     ui.setSettings({ muted });
   }
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {
+  const gameKey = event.code === 'Space' ? ' ' : event.code.toLowerCase();
+  // Swallow Arrow/Space defaults only while racing/countdown and only on
+  // non-interactive targets, so buttons, menus and sliders keep their keys.
+  if (shouldPreventGameDefault(currentState.phase, gameKey, target)) {
     event.preventDefault();
   }
 });

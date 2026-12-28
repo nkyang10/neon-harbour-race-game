@@ -102,6 +102,13 @@ python3 scripts/generate_realistic_city.py --only asphalt
 python3 scripts/generate_realistic_city.py --only facade
 ```
 
+`--only` preserves previous manifest entries for assets that were not selected
+and for a selected asset whose regeneration fails (its old image is still on
+disk). Helper loading is guarded: the script uses the ComfyUI skill helper at
+`~/.dsh/skills/comfyui/scripts/comfyui.py` by default (set
+`NEON_COMFYUI_HELPER` to override); a missing helper or unreachable server is
+reported as a `setup` failure and the manifest is still written.
+
 The skyline can be regenerated independently with
 `python3 scripts/generate_realistic_city.py --only skyline`; it was not
 regenerated during the asphalt/facade revisions. Its final SHA-256 remained

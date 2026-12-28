@@ -22,7 +22,7 @@ export interface UICallbacks {
   onVolumeChange(volume: number): void;
   onMuteChange(muted: boolean): void;
   onUiSound?(): void;
-  /** Steering is -1, 0, or 1; the other controls use booleans. */
+  /** Touch controls are boolean; steering comes from gyro or keyboard input. */
   onTouch(control: TouchControl, value: number | boolean): void;
 }
 
@@ -55,10 +55,16 @@ export interface UISettings {
 
 interface ActiveTouch {
   control: TouchControl;
-  value: number | boolean;
   element: HTMLButtonElement;
   startX: number;
   startY: number;
+}
+
+/** Pointer release remembered just long enough to classify the click it generates. */
+interface PointerRelease {
+  pointerId: number;
+  moved: boolean;
+  at: number;
 }
 
 interface MinimapTransform {
@@ -68,6 +74,9 @@ interface MinimapTransform {
 }
 
 const FALLBACK_MINIMAP_PATH = 'M42 142C18 112 34 82 62 60C88 50 102 24 132 38C164 52 154 88 132 102C108 118 126 150 94 154C70 158 58 150 42 142Z';
+const TOUCH_DRAG_THRESHOLD_PX = 8;
+const DRAG_CLICK_SUPPRESSION_MS = 400;
+const NON_TEXT_INPUT_TYPES = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color', 'image', 'hidden']);
 
 const MODE_DETAILS: Record<GameMode, { label: string; description: string }> = {
   street: { label: getRaceBriefing('street').title, description: getModeTagline('street') },
@@ -134,7 +143,11 @@ export class GameUI {
   private lastGameMessage = '';
   private messageTimer: number | null = null;
   private activeTouches = new Map<number, ActiveTouch>();
-  private suppressClickUntil = 0;
+  /** Pointer ids that rolled beyond the tap threshold during their current press. */
+  private draggedPointers = new Set<number>();
+  /** Recent pointer releases, newest last, used to match the click they generate. */
+  private releasedPointers: PointerRelease[] = [];
+  private lastSteer: number | null = null;
   private minimapProvider: (() => MinimapData | null) | null = null;
 
   private menu!: HTMLElement;
@@ -447,8 +460,15 @@ export class GameUI {
     this.updateTurnCue();
     this.updateMinimap(state);
 
-    if (state.message && state.message !== this.lastGameMessage) this.showMessage(state.message);
-    this.lastGameMessage = state.message;
+    const message = state.message.trim();
+    if (!message) {
+      // The controller shortens messages on its own timers; clear the element
+      // and any pending hide timer as soon as the snapshot has no message.
+      if (this.lastGameMessage !== '' || this.messageTimer !== null || !this.message.hidden) this.showMessage('');
+    } else if (message !== this.lastGameMessage) {
+      this.showMessage(message);
+    }
+    this.lastGameMessage = message;
 
     if (previousPhase !== state.phase) this.handlePhaseChange(previousPhase, state.phase);
     this.previousPhase = state.phase;
@@ -457,11 +477,16 @@ export class GameUI {
   /** Show a transient, screen-reader-friendly race message. */
   showMessage(text: string): void {
     const message = text.trim();
+    if (this.messageTimer !== null) {
+      this.root.ownerDocument.defaultView?.clearTimeout(this.messageTimer);
+      this.messageTimer = null;
+    }
     if (!message) {
       this.message.hidden = true;
+      this.message.classList.remove('is-visible');
+      this.message.textContent = '';
       return;
     }
-    if (this.messageTimer !== null) this.root.ownerDocument.defaultView?.clearTimeout(this.messageTimer);
     this.message.textContent = message;
     this.message.hidden = false;
     this.message.classList.remove('is-visible');
@@ -477,22 +502,26 @@ export class GameUI {
 
   private updateTurnCue(): void {
     const racing = this.state.phase === 'racing' || this.state.phase === 'countdown';
-    const steer = racing ? this.gyroState() : 0;
-    this.turnCue.hidden = !racing || Math.abs(steer) < 0.25;
-    // Gyro steer sign is inverted relative to the camera heading, so mirror
-    // the cue classes: positive gyro input means a right turn on screen.
-    this.turnCue.classList.toggle('nh-turn-cue--right', steer > 0.25);
-    this.turnCue.classList.toggle('nh-turn-cue--left', steer < -0.25);
+    const steer = racing ? (this.lastSteer ?? 0) : 0;
+    const turnLeft = steer > 0.25;
+    const turnRight = steer < -0.25;
+    this.turnCue.hidden = !racing || (!turnLeft && !turnRight);
+    // Steering convention shared with RaceGame: +1 steers screen-left (A /
+    // ArrowLeft) and -1 steers screen-right. turn_arrow_right.png points right,
+    // so positive values display the mirrored left cue and negative values the
+    // base artwork.
+    this.turnCue.classList.toggle('nh-turn-cue--left', turnLeft);
+    this.turnCue.classList.toggle('nh-turn-cue--right', turnRight);
   }
 
-  private gyroState(): number {
-    const steer = Number(this.root.dataset.steer);
-    return Number.isFinite(steer) ? steer : 0;
-  }
-
-  /** Called with the live steering value from gyro, keyboard or touch input. */
+  /** Called with live steering from gyro or keyboard input; +1 is screen-left. */
   setSteer(steer: number): void {
-    this.root.dataset.steer = String(Number.isFinite(steer) ? Math.max(-1, Math.min(1, steer)) : 0);
+    const normalized = Number.isFinite(steer) ? Math.max(-1, Math.min(1, steer)) : 0;
+    // RaceGame calls this after every rendered frame; skip unchanged values so
+    // the dataset write and cue class toggles only happen on real changes.
+    if (normalized === this.lastSteer) return;
+    this.lastSteer = normalized;
+    this.root.dataset.steer = String(normalized);
     this.updateTurnCue();
   }
 
@@ -543,11 +572,15 @@ export class GameUI {
     this.root.ownerDocument.removeEventListener('pointerup', this.handlePointerEnd, true);
     this.root.ownerDocument.removeEventListener('pointercancel', this.handlePointerEnd, true);
     this.root.ownerDocument.removeEventListener('keydown', this.handleKeyDown);
+    this.draggedPointers.clear();
+    this.releasedPointers = [];
+    this.lastSteer = null;
     this.minimapProvider = null;
     this.minimapCarNodes = [];
     this.root.replaceChildren();
     this.root.classList.remove('nh-ui', 'nh-ui--racing', 'nh-ui--loading');
     delete this.root.dataset.phase;
+    delete this.root.dataset.steer;
   }
 
   private required<T extends Element>(selector: string): T {
@@ -888,8 +921,32 @@ export class GameUI {
     this.root.dataset.gyroStatus = this.gyroStatus;
   }
 
+  /**
+   * A click synthesized by a pointer is only suppressed when the pointer that
+   * generated it rolled beyond the tap threshold. Pointer ids are matched when
+   * the browser exposes them on the click; otherwise the most recent release is
+   * used, so one finger's drag never swallows another finger's tap. Keyboard
+   * activation and element.click() carry no pointer id and report detail 0,
+   * so they always pass through.
+   */
+  private shouldSuppressDragClick(event: MouseEvent): boolean {
+    const clickPointerId = (event as PointerEvent).pointerId;
+    const pointerGenerated = typeof clickPointerId === 'number' && clickPointerId > 0;
+    if (event.detail === 0 && !pointerGenerated) return false;
+    const now = performance.now();
+    this.releasedPointers = this.releasedPointers.filter((release) => now - release.at <= DRAG_CLICK_SUPPRESSION_MS);
+    if (this.releasedPointers.length === 0) return false;
+    let index = this.releasedPointers.length - 1;
+    if (pointerGenerated) {
+      index = this.releasedPointers.findIndex((release) => release.pointerId === clickPointerId);
+      if (index < 0) return false;
+    }
+    const [release] = this.releasedPointers.splice(index, 1);
+    return release.moved;
+  }
+
   private handleClick = (event: MouseEvent): void => {
-    if (performance.now() < this.suppressClickUntil) {
+    if (this.shouldSuppressDragClick(event)) {
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -977,7 +1034,7 @@ export class GameUI {
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     const target = this.eventElement(event.target);
-    if (target?.closest('input, select, textarea')) return;
+    if (this.isTextEntryTarget(target)) return;
     if (event.repeat) return;
     if (event.defaultPrevented || event.key !== 'Escape') return;
     if (this.state.phase === 'racing' || this.state.phase === 'countdown') {
@@ -989,25 +1046,41 @@ export class GameUI {
     }
   };
 
+  /**
+   * Escape must keep working after focus lands on a slider, select or button,
+   * so only true text-entry targets are skipped.
+   */
+  private isTextEntryTarget(target: Element | null): boolean {
+    if (!target) return false;
+    if (target.closest('textarea')) return true;
+    const editable = target.closest('[contenteditable]');
+    if (editable && editable.getAttribute('contenteditable') !== 'false') return true;
+    const input = target.closest<HTMLInputElement>('input');
+    if (!input) return false;
+    const type = (input.getAttribute('type') ?? 'text').toLowerCase();
+    return !NON_TEXT_INPUT_TYPES.has(type);
+  }
+
   private isTouchControl(value: string | undefined): value is TouchControl {
-    return value === 'steer' || value === 'throttle' || value === 'brake' || value === 'nitro' || value === 'drift';
+    return value === 'throttle' || value === 'brake' || value === 'nitro' || value === 'drift';
   }
 
   private handlePointerDown = (event: PointerEvent): void => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     // Each pointer independently owns the pedal it pressed until release.
     // Multiple pointers are allowed so throttle, nitro and drift can be held
-    // together; pointer capture and drag-click suppression prevent a drag from
-    // activating another control with the same finger.
+    // together. A drag only suppresses the click generated by that same pointer,
+    // so rolling a pedal never swallows a pause tap from another finger.
     if (this.activeTouches.has(event.pointerId)) return;
+    // A fresh press starts clean; stale drag state only ever belonged to this
+    // same pointer id and never to another finger.
+    this.draggedPointers.delete(event.pointerId);
     const target = this.eventElement(event.target);
     const button = target?.closest<HTMLButtonElement>('[data-touch]');
     if (!button || !this.root.contains(button) || !this.isTouchControl(button.dataset.touch)) return;
     event.preventDefault();
     const control = button.dataset.touch;
-    const value: number | boolean = control === 'steer' ? Number(button.dataset.direction || 0) : true;
-    this.activeTouches.set(event.pointerId, { control, value, element: button, startX: event.clientX, startY: event.clientY });
-    this.suppressClickUntil = 0;
+    this.activeTouches.set(event.pointerId, { control, element: button, startX: event.clientX, startY: event.clientY });
     try { button.setPointerCapture(event.pointerId); } catch { /* Capture is an enhancement, not a requirement. */ }
     this.emitTouchState(control);
   };
@@ -1017,30 +1090,32 @@ export class GameUI {
     if (!active) return;
     event.preventDefault();
     event.stopPropagation();
-    if (Math.hypot(event.clientX - active.startX, event.clientY - active.startY) > 8) {
-      this.suppressClickUntil = performance.now() + 400;
+    if (Math.hypot(event.clientX - active.startX, event.clientY - active.startY) > TOUCH_DRAG_THRESHOLD_PX) {
+      this.draggedPointers.add(event.pointerId);
     }
   };
 
   private handlePointerEnd = (event: PointerEvent): void => {
     const active = this.activeTouches.get(event.pointerId);
-    if (!active) return;
-    this.activeTouches.delete(event.pointerId);
-    try { active.element.releasePointerCapture(event.pointerId); } catch { /* Capture may already be released. */ }
-    this.emitTouchState(active.control);
+    const rolled = this.draggedPointers.delete(event.pointerId);
+    if (active) {
+      this.activeTouches.delete(event.pointerId);
+      try { active.element.releasePointerCapture(event.pointerId); } catch { /* Capture may already be released. */ }
+      this.emitTouchState(active.control);
+    }
+    if (event.type !== 'pointerup') return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // Remember the release so the click the browser synthesizes next can be
+    // attributed to this exact pointer (see shouldSuppressDragClick).
+    const now = performance.now();
+    this.releasedPointers = this.releasedPointers
+      .filter((release) => now - release.at <= DRAG_CLICK_SUPPRESSION_MS && release.pointerId !== event.pointerId);
+    this.releasedPointers.push({ pointerId: event.pointerId, moved: rolled, at: now });
   };
 
   private emitTouchState(control: TouchControl): void {
     const active = [...this.activeTouches.values()].filter((touch) => touch.control === control);
-    let value: number | boolean;
-    if (control === 'steer') {
-      const left = active.some((touch) => Number(touch.value) < 0);
-      const right = active.some((touch) => Number(touch.value) > 0);
-      value = left === right ? 0 : left ? -1 : 1;
-    } else {
-      value = active.length > 0;
-    }
-    this.callbacks.onTouch(control, value);
+    this.callbacks.onTouch(control, active.length > 0);
     this.root.querySelectorAll<HTMLButtonElement>('[data-touch]').forEach((button) => {
       if (button.dataset.touch !== control) return;
       const pressed = active.some((touch) => touch.element === button);

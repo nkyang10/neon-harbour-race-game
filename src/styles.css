@@ -111,11 +111,12 @@ body,
 .nh-ui *::before,
 .nh-ui *::after { box-sizing: border-box; }
 .nh-ui [hidden] { display: none !important; }
-.nh-ui button,
+/* Buttons inherit only the font family: the `font` shorthand would reset the
+   component font-size/font-weight rules below (notably touch pedal labels). */
+.nh-ui button { font-family: inherit; color: inherit; pointer-events: auto; }
 .nh-ui input,
 .nh-ui select,
 .nh-ui summary { font: inherit; pointer-events: auto; }
-.nh-ui button { color: inherit; }
 .nh-ui button,
 .nh-ui summary,
 .nh-ui select,
@@ -393,7 +394,9 @@ body,
 .nh-speed__label { display: none; }
 .nh-speed strong { font-size: 43px; font-weight: 900; letter-spacing: -0.04em; line-height: 0.8; font-variant-numeric: tabular-nums; }
 .nh-speed div span { color: var(--nh-cyan); font-size: 8px; font-weight: 800; letter-spacing: 0.08em; }
-.nh-gear { position: absolute; right: calc(12px + var(--nh-safe-right)); bottom: calc(84px + var(--nh-safe-bottom)); display: grid; justify-items: center; gap: 0; padding: 4px 7px; border: 1px solid var(--nh-line); border-radius: 8px; background: rgba(5, 12, 25, 0.62); }
+/* .nh-gear is positioned inside .nh-hud__right (which already applies the
+   viewport safe-area insets), so its offsets are relative to that card. */
+.nh-gear { position: absolute; right: 12px; bottom: 84px; display: grid; justify-items: center; gap: 0; padding: 4px 7px; border: 1px solid var(--nh-line); border-radius: 8px; background: rgba(5, 12, 25, 0.62); }
 .nh-gear > span { color: var(--nh-muted); font-size: 6px; }
 .nh-gear strong { color: var(--nh-pink); font-size: 20px; line-height: 0.9; font-weight: 800; }
 .nh-bars { display: grid; gap: 4px; width: 100%; }
@@ -448,7 +451,9 @@ body,
 .nh-message { position: absolute; bottom: calc(44px + var(--nh-safe-bottom)); left: 50%; z-index: 40; max-width: min(340px, calc(100% - 32px)); padding: 6px 12px; border: 1px solid rgba(66, 245, 233, 0.35); border-radius: 9px; background: rgba(5, 15, 28, 0.72); color: var(--nh-ink); font-size: 9px; font-weight: 650; letter-spacing: 0.07em; text-align: center; transform: translateX(-50%); backdrop-filter: blur(8px); pointer-events: none; }
 .nh-turn-cue { position: absolute; bottom: calc(66px + var(--nh-safe-bottom)); left: 50%; z-index: 5; pointer-events: none; transform: translateX(-50%); opacity: 0.88; }
 .nh-turn-cue img { display: block; width: 58px; height: 58px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)); }
-.nh-turn-cue--right { transform: translateX(-50%) scaleX(-1); }
+/* turn_arrow_right.png points right; only the screen-left cue mirrors it. */
+.nh-turn-cue--left { transform: translateX(-50%) scaleX(-1); }
+.nh-turn-cue--right { transform: translateX(-50%); }
 .nh-message.is-visible { animation: nh-message-in 220ms ease both; }
 .nh-loading { position: absolute; inset: 0; z-index: 100; display: grid; align-content: center; justify-items: center; background: #050812; text-align: center; }
 .nh-loading__mark { display: grid; width: 74px; height: 74px; margin-bottom: 22px; place-items: center; border: 1px solid var(--nh-cyan); color: var(--nh-cyan); font-size: 26px; font-weight: 900; letter-spacing: -0.12em; transform: skew(-8deg); animation: nh-loading-pulse 1.4s ease-in-out infinite; }
@@ -512,7 +517,7 @@ body,
   .nh-hud__right { right: calc(10px + var(--nh-safe-right)); bottom: calc(12px + var(--nh-safe-bottom)); width: 102px; gap: 5px; padding: 8px 10px; }
   .nh-speed strong { font-size: 36px; }
   .nh-speed div span { font-size: 7px; }
-  .nh-gear { right: calc(10px + var(--nh-safe-right)); bottom: calc(77px + var(--nh-safe-bottom)); }
+  .nh-gear { right: 10px; bottom: 77px; }
   .nh-gear strong { font-size: 17px; }
   .nh-bar__label { font-size: 6px; }
   .nh-drift { bottom: calc(72px + var(--nh-safe-bottom)); padding: 5px 10px; }
@@ -590,10 +595,11 @@ body,
   .nh-hud__top { grid-template-columns: 1fr auto auto; padding: calc(6px + var(--nh-safe-top)) calc(10px + var(--nh-safe-right)) 6px calc(10px + var(--nh-safe-left)); gap: 10px; }
   .nh-hud__race-stats { grid-column: 2; grid-row: 1; }
   .nh-icon-button { display: grid; grid-column: 3; grid-row: 1; width: 40px; height: 40px; }
-  .nh-hud__left { top: calc(42px + var(--nh-safe-top)); left: calc(10px + var(--nh-safe-left)); }
+  /* Keep the minimap 4px below the 52px compact top bar (40px pause button + padding). */
+  .nh-hud__left { top: calc(56px + var(--nh-safe-top)); left: calc(10px + var(--nh-safe-left)); }
   .nh-map-card { width: 104px; padding: 6px; }
   .nh-hud__right { bottom: calc(10px + var(--nh-safe-bottom)); right: calc(12px + var(--nh-safe-right)); width: 102px; padding: 7px 9px; gap: 4px; }
-  .nh-gear { bottom: calc(62px + var(--nh-safe-bottom)); right: calc(12px + var(--nh-safe-right)); padding: 3px 6px; }
+  .nh-gear { bottom: 62px; right: 12px; padding: 3px 6px; }
   .nh-drift { bottom: calc(66px + var(--nh-safe-bottom)); }
   .nh-message { bottom: calc(42px + var(--nh-safe-bottom)); font-size: 8px; padding: 5px 9px; }
   .nh-countdown__card strong { font-size: clamp(52px, 10vw, 100px); }

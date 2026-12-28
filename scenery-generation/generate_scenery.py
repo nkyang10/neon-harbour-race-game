@@ -1,32 +1,27 @@
 #!/usr/bin/env python3
-"""Original architectural plates for the Hong Kong / Macau racing world.
+"""Experimental (WIP) architectural plate studies for the racing world.
 
-Every plate is drawn from deterministic geometry, shading, optics, and procedural
-materials in Pillow/NumPy.  No photographs, traced silhouettes, downloaded image
-textures, or generated people are used.  The LAN ComfyUI server has music, 3D and
-video diffusion models but no text-to-image checkpoint.  Its native image-grade,
-contrast, sharpen and grain nodes supply the final finishing pass; they never
-invent architecture.  Use --skip-comfyui for a completely offline render.
+This file is a work-in-progress drawing bench, not the generator for the shipped
+scenery.  The maintained generator is scenery-generation/render_scenery_plates.py,
+which renders the plates used from public/assets/scenery/.  None of the studies
+here are imported by the game.
 
-Run from the repository root with the bundled Python (Pillow, NumPy):
+The studies below draw deterministic geometry, shading, optics, and procedural
+materials in Pillow/NumPy; no photographs, traced silhouettes, downloaded image
+textures, or generated people are used.  Outputs go only to
+scenery-generation/source/ studies; this script never writes public/assets,
+never calls ComfyUI, and maintains no manifest.
+
+Run from the repository root with Python 3 + Pillow + NumPy:
   python3 scenery-generation/generate_scenery.py
-  python3 scenery-generation/generate_scenery.py --only peak_tower
-  python3 scenery-generation/generate_scenery.py --rebuild-manifest
+  python3 scenery-generation/generate_scenery.py --only tst
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
-import importlib.util
-import json
 import math
-import os
 import random
-import sys
-import tempfile
-import time
-import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
@@ -35,15 +30,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "public" / "assets" / "scenery"
 SRC = ROOT / "scenery-generation" / "source"
-HELPER = Path(os.environ.get(
-    "NEON_COMFYUI_HELPER",
-    str(Path.home() / ".dsh/skills/comfyui/scripts/comfyui.py"),
-)).expanduser()
-URL = "http://192.168.1.162:8188"
 R = Image.Resampling.LANCZOS
-TAU = math.tau
 
 
 def rgb(c: Any) -> tuple[int, int, int]:
@@ -724,8 +712,31 @@ def make_tst() -> Image.Image:
     return Image.composite(im, im, gradient(w, h, [(0, (105, 110, 110)), (.42, (255, 255, 255)), (.68, (232, 229, 221)), (1, (245, 250, 249))]))
 
 
+STUDIES: dict[str, tuple[str, Callable[[], Image.Image]]] = {
+    "barrier": ("armco_barrier_source.png", make_barrier),
+    "hkcec": ("hkcec_waterfront_source.png", make_hkcec),
+    "tst": ("tsim_sha_tsui_promenade_source.png", make_tst),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--only",
+        choices=tuple(STUDIES),
+        help="Render one study instead of all three (barrier, hkcec, tst)",
+    )
+    args = parser.parse_args(argv)
+    SRC.mkdir(parents=True, exist_ok=True)
+    selected = [args.only] if args.only else list(STUDIES)
+    for name in selected:
+        filename, render = STUDIES[name]
+        image = render()
+        destination = SRC / filename
+        image.save(destination, optimize=True)
+        print(f"{name}: {destination} {image.size}")
+    return 0
+
+
 if __name__ == "__main__":
-    # Tiny smoke command while completing the other plates.
-    im = make_tst()
-    im.save(SRC / "tsim_sha_tsui_promenade_source.png", optimize=True)
-    print("source:", SRC / "tsim_sha_tsui_promenade_source.png", im.size)
+    raise SystemExit(main())

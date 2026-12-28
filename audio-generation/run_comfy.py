@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import time
 import urllib.error
@@ -34,6 +35,27 @@ def find_files(value: Any) -> list[dict[str, Any]]:
         for child in value:
             found.extend(find_files(child))
     return found
+
+
+def safe_output_name(raw: Any, index: int) -> str:
+    """Return one safe filename component for a reported ComfyUI output."""
+    text = str(raw or '').replace('\\', '/')
+    name = text.rsplit('/', 1)[-1]
+    if name in ('', '.', '..') or '\x00' in name:
+        return f'audio-{index}'
+    return name
+
+
+def unique_target_name(name: str, used: set[str]) -> str:
+    """Pick a name not already used in this run so duplicate basenames survive."""
+    candidate = name
+    stem, suffix = Path(name).stem, Path(name).suffix
+    counter = 1
+    while candidate in used:
+        candidate = f'{stem}-{counter}{suffix}'
+        counter += 1
+    used.add(candidate)
+    return candidate
 
 
 def main() -> int:
@@ -67,7 +89,16 @@ def main() -> int:
         try:
             with urllib.request.urlopen(base + '/api/history/' + prompt_id, timeout=30) as response:
                 history = json.load(response)
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
+            if not isinstance(history, dict):
+                raise ValueError('history response is not a JSON object')
+        except (
+            urllib.error.HTTPError,
+            urllib.error.URLError,
+            TimeoutError,
+            ValueError,
+            http.client.HTTPException,
+            OSError,
+        ) as exc:
             print('POLL ERROR', exc, flush=True)
             time.sleep(args.poll_interval)
             continue
@@ -87,21 +118,30 @@ def main() -> int:
                 if not files:
                     print('No output files found', flush=True)
                     return 1
+                used = {'history.json'}
                 for index, output in enumerate(files):
                     query = urllib.parse.urlencode({
                         'filename': output['filename'],
                         'subfolder': output.get('subfolder', ''),
                         'type': output.get('type', 'output'),
                     })
-                    # ComfyUI reports filenames; never let one escape the output directory.
-                    safe_name = Path(output.get('filename') or f'audio-{index}').name or f'audio-{index}'
-                    target = args.output_dir / safe_name
-                    target.parent.mkdir(parents=True, exist_ok=True)
+                    # ComfyUI reports filenames; never let one escape the output directory,
+                    # and never let two outputs in different subfolders overwrite each other.
+                    safe_name = safe_output_name(output.get('filename'), index)
+                    target_name = unique_target_name(safe_name, used)
+                    target = args.output_dir / target_name
                     try:
                         with urllib.request.urlopen(base + '/api/view?' + query, timeout=120) as response:
                             target.write_bytes(response.read())
-                    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
-                        print('DOWNLOAD ERROR', safe_name, exc, flush=True)
+                    except (
+                        urllib.error.HTTPError,
+                        urllib.error.URLError,
+                        TimeoutError,
+                        ValueError,
+                        http.client.HTTPException,
+                        OSError,
+                    ) as exc:
+                        print('DOWNLOAD ERROR', target_name, exc, flush=True)
                         return 3
                     print('downloaded', target, target.stat().st_size, flush=True)
                 return 0

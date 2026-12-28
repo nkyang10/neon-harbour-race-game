@@ -4,13 +4,19 @@
 
 The LAN ComfyUI server was checked before generation. It has CUDA but no installed compatible text-to-image checkpoint/diffusion model, so the script uses original procedural source art and only local `LoadImage`, `ImageAddNoise`, `ImageSharpen`, and `SaveImage` nodes for finishing. No cloud/API nodes are queued. If finishing fails, the deterministic source remains usable.
 
-Regenerate with the bundled Python environment:
+Regenerate with Python 3 plus Pillow and NumPy (for example the bundled runtime environment):
 
 ```sh
-/Users/mark/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3 building-generation/generate_hong_kong_facades.py
+python3 building-generation/generate_hong_kong_facades.py
 ```
 
-Use `--skip-comfyui` for a no-job render. `manifest.json` records seeds, prompt IDs, job status, output paths, and reference URLs.
+Use `--skip-comfyui` for a no-job render. The script loads the ComfyUI skill's
+standard-library helper from `~/.dsh/skills/comfyui/scripts/comfyui.py` by default;
+set `NEON_COMFYUI_HELPER` to point at another checkout. The helper is optional:
+with `--skip-comfyui`, a missing helper, or an unreachable ComfyUI server, the
+script still writes the deterministic plates and records the fallback in
+`manifest.json`, which stores seeds, prompt IDs/job status (or fallback details),
+repo-relative output paths, and reference URLs.
 
 References used for the design:
 

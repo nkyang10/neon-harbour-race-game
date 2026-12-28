@@ -13,6 +13,24 @@ export const SETTING_KEYS = {
   voiceLanguage: 'neon-harbour-voice-language',
 } as const;
 
+/**
+ * Pick a first-run quality tier from the device. Touch/mobile devices get the
+ * medium tier (the high tier eagerly requests 96 facade variants, ~30.5 MiB of
+ * textures); desktops keep the high tier. Guarded so Node tests and workers
+ * without DOM globals stay deterministic.
+ */
+export function recommendedQuality(): Quality {
+  try {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return 'high';
+    const touchDevice = (typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 0)
+      || (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+    const mobileUserAgent = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(navigator.userAgent ?? '');
+    return touchDevice || mobileUserAgent ? 'medium' : 'high';
+  } catch {
+    return 'high';
+  }
+}
+
 /** Read a setting without letting unavailable/blocked storage abort startup. */
 export function getStoredSetting(key: string): string | null {
   try {
@@ -37,8 +55,8 @@ export function parseVolume(raw: string | null): number {
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_VOLUME;
 }
 
-export function parseQuality(raw: string | null): Quality {
-  return raw === 'low' || raw === 'medium' || raw === 'high' ? raw : 'high';
+export function parseQuality(raw: string | null, fallback: Quality = recommendedQuality()): Quality {
+  return raw === 'low' || raw === 'medium' || raw === 'high' ? raw : fallback;
 }
 
 export function parseCar(raw: string | null): CarId {

@@ -124,6 +124,8 @@ export class RaceCar {
   private model: THREE.Object3D | null = null;
   private modelMaterial: THREE.Material | null = null;
   private readonly paintMaterials = new Set<THREE.Material>();
+  private readonly ownedMaterials = new Set<THREE.Material>();
+  private readonly ownedGeometries = new Set<THREE.BufferGeometry>();
   private underglowMaterial: THREE.MeshBasicMaterial | null = null;
   private engineForce = 23;
   private boostForce = 39;
@@ -140,34 +142,34 @@ export class RaceCar {
     this.group.add(this.visual);
     this.visual.add(this.proceduralBody);
 
-    const paint = createPaintMaterial(color, player);
+    const paint = this.ownMaterial(createPaintMaterial(color, player));
     this.paintMaterials.add(paint);
-    const dark = new THREE.MeshStandardMaterial({
+    const dark = this.ownMaterial(new THREE.MeshStandardMaterial({
       color: 0x11151e,
       metalness: 0.45,
       roughness: 0.42,
-    });
-    const glass = new THREE.MeshStandardMaterial({
+    }));
+    const glass = this.ownMaterial(new THREE.MeshStandardMaterial({
       color: 0x172b3d,
       metalness: 0.65,
       roughness: 0.18,
       emissive: 0x07121e,
       emissiveIntensity: 0.5,
-    });
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x090b10, roughness: 0.9 });
-    const rim = new THREE.MeshStandardMaterial({ color: 0x9ba9b8, metalness: 0.9, roughness: 0.2 });
-    const headlight = new THREE.MeshStandardMaterial({
+    }));
+    const rubber = this.ownMaterial(new THREE.MeshStandardMaterial({ color: 0x090b10, roughness: 0.9 }));
+    const rim = this.ownMaterial(new THREE.MeshStandardMaterial({ color: 0x9ba9b8, metalness: 0.9, roughness: 0.2 }));
+    const headlight = this.ownMaterial(new THREE.MeshStandardMaterial({
       color: 0xe4f7ff,
       emissive: 0xb9eaff,
       emissiveIntensity: 4,
       roughness: 0.2,
-    });
-    const taillight = new THREE.MeshStandardMaterial({
+    }));
+    const taillight = this.ownMaterial(new THREE.MeshStandardMaterial({
       color: 0xff315c,
       emissive: 0xff123f,
       emissiveIntensity: 3,
       roughness: 0.25,
-    });
+    }));
 
     const addBox = (
       width: number,
@@ -179,7 +181,7 @@ export class RaceCar {
       z: number,
       parent: THREE.Object3D = this.proceduralBody,
     ): THREE.Mesh => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+      const mesh = new THREE.Mesh(this.ownGeometry(new THREE.BoxGeometry(width, height, depth)), material);
       mesh.position.set(x, y, z);
       parent.add(mesh);
       return mesh;
@@ -197,17 +199,17 @@ export class RaceCar {
     addBox(0.12, 0.42, 0.12, dark, 0.72, 0.82, -2.02);
 
     // A subtle underglow and contact shadow make the cars readable at night.
-    const underglowMaterial = new THREE.MeshBasicMaterial({
+    const underglowMaterial = this.ownMaterial(new THREE.MeshBasicMaterial({
       color,
       map: getGlowTexture(),
       transparent: true,
       opacity: player ? 0.2 : 0.1,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-    });
+    }));
     this.underglowMaterial = underglowMaterial;
     const glow = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.7, 5.1),
+      this.ownGeometry(new THREE.PlaneGeometry(2.7, 5.1)),
       underglowMaterial,
     );
     glow.name = 'car-underglow';
@@ -216,8 +218,8 @@ export class RaceCar {
     this.visual.add(glow);
 
     const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(1.45, 24),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }),
+      this.ownGeometry(new THREE.CircleGeometry(1.45, 24)),
+      this.ownMaterial(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false })),
     );
     shadow.rotation.x = -Math.PI / 2;
     shadow.scale.set(1, 1.55, 1);
@@ -228,10 +230,10 @@ export class RaceCar {
       for (const z of [-1.42, 1.42]) {
         const pivot = new THREE.Group();
         pivot.position.set(x, 0.46, z);
-        const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.3, 18), rubber);
+        const tyre = new THREE.Mesh(this.ownGeometry(new THREE.CylinderGeometry(0.43, 0.43, 0.3, 18)), rubber);
         tyre.rotation.z = Math.PI / 2;
         pivot.add(tyre);
-        const wheelRim = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.315, 12), rim);
+        const wheelRim = new THREE.Mesh(this.ownGeometry(new THREE.CylinderGeometry(0.23, 0.23, 0.315, 12)), rim);
         wheelRim.rotation.z = Math.PI / 2;
         pivot.add(wheelRim);
         this.visual.add(pivot);
@@ -273,6 +275,30 @@ export class RaceCar {
     this.underglowMaterial?.color.setHex(spec.color);
   }
 
+  private ownMaterial<T extends THREE.Material>(material: T): T {
+    this.ownedMaterials.add(material);
+    return material;
+  }
+
+  private ownGeometry<T extends THREE.BufferGeometry>(geometry: T): T {
+    this.ownedGeometries.add(geometry);
+    return geometry;
+  }
+
+  /**
+   * Release per-car GPU resources. Template geometries cloned from cached GLB
+   * models are shared with the template and intentionally stay alive.
+   */
+  dispose(): void {
+    for (const material of this.ownedMaterials) material.dispose();
+    this.ownedMaterials.clear();
+    this.paintMaterials.clear();
+    this.modelMaterial = null;
+    this.underglowMaterial = null;
+    for (const geometry of this.ownedGeometries) geometry.dispose();
+    this.ownedGeometries.clear();
+  }
+
   /** Replace only the visual body; physics and the procedural fallback remain intact. */
   setModel(template: THREE.Object3D | null): void {
     if (!template) {
@@ -280,6 +306,7 @@ export class RaceCar {
       this.model = null;
       if (this.modelMaterial) {
         this.paintMaterials.delete(this.modelMaterial);
+        this.ownedMaterials.delete(this.modelMaterial);
         this.modelMaterial.dispose();
         this.modelMaterial = null;
       }
@@ -302,7 +329,7 @@ export class RaceCar {
 
     // The source GLB has no materials or UVs; the loader supplies planar UVs.
     // Use the same paint treatment as the procedural car, with shared geometry.
-    const paint = createPaintMaterial(this.color, this.player);
+    const paint = this.ownMaterial(createPaintMaterial(this.color, this.player));
     this.paintMaterials.add(paint);
     this.modelMaterial = paint;
     for (const mesh of meshes) {

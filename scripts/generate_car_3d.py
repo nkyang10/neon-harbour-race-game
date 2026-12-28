@@ -67,6 +67,11 @@ def load_comfyui_client():
     return module.ComfyUIClient
 
 
+def _relative(path: Path) -> str:
+    """Repo-relative POSIX path for checked-in manifests."""
+    return path.relative_to(ROOT).as_posix()
+
+
 def reference_workflow() -> dict[str, Any]:
     """Verified local Z-Image Turbo text-to-image graph."""
     return {
@@ -313,7 +318,7 @@ def generate_reference(client: Any, info: dict[str, Any], timeout: float,
             "width": 1024, "height": 1024, "prompt_id": prompt_id,
             "node_errors": queued.get("node_errors", {}),
             "history_status": item.get("status"), "outputs": item.get("outputs", {}),
-            "source_output": downloaded["source"], "file": str(REFERENCE),
+            "source_output": downloaded["source"], "file": _relative(REFERENCE),
             "bytes": REFERENCE.stat().st_size, "workflow": workflow}
 
 
@@ -337,7 +342,7 @@ def generate_mesh(client: Any, timeout: float, temporary: Path) -> dict[str, Any
     return {"image_upload": uploaded, "image_name": image_name,
             "prompt_id": prompt_id, "node_errors": queued.get("node_errors", {}),
             "history_status": item.get("status"), "outputs": item.get("outputs", {}),
-            "source_output": downloaded["source"], "file": str(FINAL_GLB),
+            "source_output": downloaded["source"], "file": _relative(FINAL_GLB),
             "bytes": FINAL_GLB.stat().st_size, "glb_validation": validation,
             "workflow": workflow,
             "settings": {"steps": 20, "guidance_scale": 5.0, "seed": MESH_SEED,
@@ -351,8 +356,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=3600)
     args = parser.parse_args(argv)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    client_class = load_comfyui_client()
-    client = client_class(args.url)
     report: dict[str, Any] = {"server": args.url, "reference": None, "mesh": None,
                               "failures": []}
     if args.only == "mesh" and MANIFEST.is_file():
@@ -363,6 +366,8 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, json.JSONDecodeError):
             pass
     try:
+        client_class = load_comfyui_client()
+        client = client_class(args.url)
         validate_models(client)
         info = client.object_info()
         with tempfile.TemporaryDirectory(prefix=".car-3d-", dir=MODEL_DIR) as temp:

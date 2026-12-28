@@ -26,7 +26,15 @@ export function normalizeOrientation(angle: number): number {
   return ((Math.round(angle) % 360) + 360) % 360;
 }
 
-/** Convert calibrated phone tilt into a bounded steering value. */
+/**
+ * Convert calibrated phone tilt into a bounded steering value using the game's
+ * steering convention: +1 steers screen-left (increasing heading), -1 steers
+ * screen-right. The sign of gamma/beta for a physical left/right tilt depends
+ * on how the device is held and its screen orientation; this mapping matches
+ * the documented portrait and landscape-primary/secondary axes, but verify on
+ * a physical device (if tilting right yields a positive value, invert
+ * `direction` here) because desktop/window mocks cannot validate real tilt.
+ */
 export function calculateGyroSteer(sample: GyroSample, baseline: GyroBaseline, orientation: number): number {
   const angle = normalizeOrientation(orientation);
   const landscape = angle === 90 || angle === 270;

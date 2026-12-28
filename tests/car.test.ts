@@ -53,4 +53,24 @@ describe('RaceCar physics', () => {
     car.update(1 / 60, controls({ throttle: 1, steer: 1 }));
     expect(Math.abs(car.heading - initialHeading)).toBeGreaterThan(0);
   });
+
+  it('follows the steering convention: +1 increases heading (screen-left), -1 decreases it', () => {
+    const left = new RaceCar(0x36e6ff, true);
+    left.setTransform(left.group.position, 0);
+    for (let i = 0; i < 12; i += 1) left.update(1 / 60, controls({ throttle: 1, steer: 1 }));
+    expect(left.heading).toBeGreaterThan(0);
+
+    // With the chase camera behind the car, increasing heading rotates forward
+    // toward +X, which is screen-left; -1 therefore turns screen-right.
+    const right = new RaceCar(0x36e6ff, true);
+    right.setTransform(right.group.position, 0);
+    for (let i = 0; i < 12; i += 1) right.update(1 / 60, controls({ throttle: 1, steer: -1 }));
+    expect(right.heading).toBeLessThan(0);
+  });
+
+  it('releases per-car resources without throwing when disposed twice', () => {
+    const car = new RaceCar(0x36e6ff, true);
+    expect(() => car.dispose()).not.toThrow();
+    expect(() => car.dispose()).not.toThrow();
+  });
 });

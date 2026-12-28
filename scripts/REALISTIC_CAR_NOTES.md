@@ -56,6 +56,12 @@ contained people, sign-like artifacts, or a studio vignette were rejected; the
 final API jobs themselves completed without failures. The manifest's `failures`
 array is empty.
 
+Helper loading is guarded too: the script loads the ComfyUI skill's
+standard-library helper from `~/.dsh/skills/comfyui/scripts/comfyui.py` by
+default (set `NEON_COMFYUI_HELPER` to override). If the helper is missing or
+the server is unreachable, the error is reported as a `setup` failure; a full
+run still writes the manifest with that failure recorded.
+
 ## Regeneration
 
 From the repository root, regenerate both assets and rewrite the manifest:

@@ -79,6 +79,8 @@ REFERENCES = [
 
 
 def load_client_class() -> Any:
+    if not HELPER.is_file():
+        raise RuntimeError(f"ComfyUI helper not found: {HELPER}")
     spec = importlib.util.spec_from_file_location("local_comfyui_client", HELPER)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"ComfyUI helper not found: {HELPER}")
@@ -329,11 +331,20 @@ def main() -> int:
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     SOURCE.mkdir(parents=True, exist_ok=True)
-    client = None if args.skip_comfyui else load_client_class()(args.url)
-    if client is not None:
-        # Read-only checks are intentionally separate from the finishing jobs.
-        client.status()
-        print("ComfyUI models:", {folder: client.models(folder) for folder in ("checkpoints", "diffusion_models")}, flush=True)
+    client = None
+    probe_error: str | None = None
+    if not args.skip_comfyui:
+        try:
+            client = load_client_class()(args.url)
+            # Read-only checks are intentionally separate from the finishing jobs.
+            client.status()
+            print("ComfyUI models:", {folder: client.models(folder) for folder in ("checkpoints", "diffusion_models")}, flush=True)
+        except Exception as error:
+            # An unreachable server or missing helper must not block the
+            # deterministic source art, fallback plates, and data maps.
+            client = None
+            probe_error = str(error)
+            print(f"ComfyUI probe failed; using deterministic plates: {error}", file=sys.stderr, flush=True)
     manifest: dict[str, Any] = {
         "generator": "Original deterministic architectural art + local ComfyUI image finishing",
         "server": args.url,
@@ -348,7 +359,7 @@ def main() -> int:
         image = make_source(variant)
         image.save(source, optimize=True)
         finished = source
-        job: dict[str, Any] = {"skipped": args.skip_comfyui}
+        job: dict[str, Any] = {"skipped": True}
         if client is not None:
             try:
                 with tempfile.TemporaryDirectory(prefix=f"facade_{identifier}_", dir=ROOT / "building-generation") as temp:
@@ -363,6 +374,8 @@ def main() -> int:
                 job = {"error": str(error)}
                 image = Image.open(source).convert("RGB")
                 print(f"ComfyUI finishing failed for {identifier}: {error}", file=sys.stderr, flush=True)
+        elif probe_error is not None:
+            job = {"skipped": True, "probe_error": probe_error}
         color_path = OUTPUT / f"hong_kong_facade_{identifier}_seamless.png"
         image.save(color_path, optimize=True)
         roughness, height = data_maps(image, variant)

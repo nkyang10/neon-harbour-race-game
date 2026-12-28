@@ -499,12 +499,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    client_class = load_comfyui_client()
-    client = client_class(args.url)
     selected = [asset for asset in ASSETS if args.only is None or asset["id"] == args.only]
     results = []
     failures = []
     try:
+        client_class = load_comfyui_client()
+        client = client_class(args.url)
         validate_models(client)
         info = client.object_info()
         for asset in selected:
@@ -540,11 +540,13 @@ def main(argv: list[str] | None = None) -> int:
     manifest_path = output_dir / "manifest.json"
     if args.only is not None and manifest_path.exists():
         previous = json.loads(manifest_path.read_text(encoding="utf-8"))
-        selected_files = {asset["filename"] for asset in selected}
+        # Keep the previous entry for a selected asset when its regeneration
+        # failed: the old image is still on disk and its metadata stays valid.
+        generated_files = {entry["file"] for entry in results}
         preserved = [
             entry
             for entry in previous.get("assets", [])
-            if entry.get("file") not in selected_files
+            if entry.get("file") not in generated_files
         ]
         by_file = {entry["file"]: entry for entry in preserved + results}
         manifest["assets"] = [

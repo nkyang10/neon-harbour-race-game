@@ -5,7 +5,8 @@ export type RouteId = 'harbour' | 'causeway' | 'central';
 export type TimeOfDay = 'night' | 'day';
 export type CarId = 'neon' | 'harbour' | 'drift';
 export type GyroStatus = 'default' | 'off' | 'on' | 'unsupported' | 'denied';
-export type TouchControl = 'steer' | 'throttle' | 'brake' | 'nitro' | 'drift';
+/** Pedal controls on touch screens; steering comes from keyboard or gyro input. */
+export type TouchControl = 'throttle' | 'brake' | 'nitro' | 'drift';
 
 export interface RaceResult {
   mode: GameMode;
@@ -63,6 +64,11 @@ export interface RaceAudio {
   setEngine(speed: number, rpm: number, throttle: number): void;
   setSkid(intensity: number): void;
   play(name: Exclude<GameEventType, 'click'> | 'click'): void;
+  /**
+   * Stop any active voice line (for example the intro) before a race starts.
+   * Optional so minimal procedural-only audio implementations stay valid.
+   */
+  stopVoice?(): void;
   setMuted(muted: boolean): void;
   setVolume(volume: number): void;
   startMusic(mode?: GameMode): void;
@@ -77,7 +83,11 @@ export interface RaceGameOptions {
   timeOfDay?: TimeOfDay;
   onState: (state: RaceState) => void;
   onEvent: (event: GameEvent) => void;
-  /** Combined keyboard, touch and gyro steering in the range -1..1. */
+  /**
+   * Combined keyboard and gyro steering in the range -1..1.
+   * Convention: +1 steers toward screen-left in the chase view (increasing
+   * heading), -1 steers toward screen-right, 0 is straight.
+   */
   onSteer?: (steer: number) => void;
 }
 
