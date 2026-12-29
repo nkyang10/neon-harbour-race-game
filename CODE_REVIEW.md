@@ -30,6 +30,58 @@ All High/Medium findings and the actionable Low/Nits were fixed on top of `a26a7
 
 **Fix-round verification:** `npm test` 22 files/**126 tests passed**; `npx tsc --noEmit` clean; `npm run build` passes (JS 728.82 kB, gzip 192.75 kB, CSS 33.85 kB); `npm ci --dry-run` consistent; JSON/py_compile/CLI smoke checks pass; `npm run ios:sync` + simulator Release `xcodebuild` **BUILD SUCCEEDED**; live desktop/mobile browser smoke showed no JS exceptions and confirmed steering direction, Space activation, focus-aware shortcuts, message clearing, first-run defaults, safe areas, typography and two-finger GO+NITRO. Independent verifier verdict: **PASS**, no blocking regressions.
 
+## Re-review — 2026-12-29 (snapshot `67e3762`)
+
+**Verdict:** **No High/Medium regressions and no blocking defects found in the fix commit.** H-1, M-1, M-2 and L-1 through L-6 hold under code inspection and live smoke. Two Low residuals and two non-blocking nits remain; none blocks shipping. Application source was not modified in this pass; only this report was updated.
+
+| ID | Severity | Area | Finding |
+| --- | --- | --- | --- |
+| R2-L1 | Low | Gyro input | Portrait tilt mapping is inverted relative to the documented DeviceOrientation axes |
+| R2-L2 | Low | Keyboard / a11y | Arrow keys do not scroll an overflowing compact menu while initial focus is on `body` |
+| R2-N1 | Nit | PWA / HTML | Chrome logs a deprecation warning for the legacy `apple-mobile-web-app-capable` meta tag |
+| R2-N2 | Nit | Tests | Actual `CityWorld` integration is still verified by source-string checks and live smoke, not Vitest |
+
+### R2-L1 — Portrait gyro tilt is inverted relative to the documented axes
+
+**Where:** `src/game/MotionController.ts:38-47`, `tests/motion.test.ts:28-33`
+
+The game convention is `+1 = screen-left` (increasing heading) and `-1 = screen-right`; keyboard `A/←` adds `+1`, `D/→` adds `-1`. In portrait (`angle 0`), `calculateGyroSteer` uses `gamma` with `direction = 1`, so a positive gamma delta returns positive steering (screen-left). Per MDN's [DeviceOrientation axes](https://developer.mozilla.org/en-US/docs/Web/API/Device_orientation_events/Orientation_and_motion_data_explained#gamma), positive gamma tilts the device toward the **right**; that should produce screen-right steering (`-1`). The existing portrait unit test encodes the inverted mapping (`gamma 55 → +1`).
+
+The landscape mappings (`angle 90` with `-beta`, `angle 270` with `+beta`) agree with the documented axes and the ScreenOrientation counter-clockwise angle convention, so the primary locked-landscape path looks correct. The defect affects portrait web play (for example when orientation lock is unsupported and the device stays upright) and any direct use of the helper. A physical-device gyro check is still required for iOS quirks; the orientation-specific sign should be reviewed alongside it.
+
+**Suggested fix:** Invert the portrait-primary contribution (`angle 0` → `direction = -1`) and update the portrait test expectation; keep the landscape signs and verify all three orientations on hardware.
+
+### R2-L2 — Arrow keys do not scroll the initial compact menu
+
+**Where:** `src/ui/GameUI.ts:788-796`, `src/styles.css:162-165`, `tests/input.test.ts:346-354`
+
+L-3 removed the global Arrow/Space `preventDefault`, and that part is fixed: focused controls activate with Space, and arrows scroll once focus is inside the scrollable `.nh-menu`. However, on first load focus remains on `body` (`handlePhaseChange` only focuses when `previousPhase !== null`). In compact landscape (headless Chrome 844×390, low quality), `.nh-menu` overflows (`scrollHeight 438`, `clientHeight 390`) while `ArrowDown` with body focus leaves `scrollTop` at `0`; after focusing START, the same key moves `scrollTop` to `40`. The test only asserts `defaultPrevented === false`, so it does not catch the non-scrolling case.
+
+**Suggested fix:** Make the menu programmatically focusable (`tabindex="-1"`) and focus it without scrolling on initial menu entry, or handle menu Arrow/Page keys explicitly while focus is outside the scroll container. Add a live/behavioral assertion that `scrollTop` changes, not only the event default flag.
+
+### Re-review verification
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 22 files, **126/126 passed** |
+| `npm run build` (`tsc --noEmit` + Vite) | Pass; JS 728.82 kB (gzip 192.75 kB), CSS 33.85 kB (gzip 7.24 kB); existing >500 kB chunk warning remains |
+| Manifests / plist / Python syntax | `manifest.webmanifest` JSON valid; `plutil -lint` OK; `py_compile` on changed generators OK |
+| Lockfile / dependencies / audit | `npm ci --dry-run` consistent; repo-root `npm ls --depth=0` clean; `npm audit --omit=dev` reports 0 vulnerabilities |
+| Headless Chrome, low-quality desktop | Menu → countdown → racing; `W+D` set `steer=-1` with right cue, `W+A` set `steer=+1` with left cue; P pause/resume and pointer pause/resume; pause→resume cleared `PAUSED` immediately; R restart reset speed/time/engine state; no JS exceptions |
+| Headless Chrome, touch | Dragging GO and immediately tapping pause paused the race (real touch click carried `pointerId=3`; per-pointer suppression behaved as designed); keyboard Space activated a focused START |
+| Headless Chrome, route/time/quality switches | Harbour→Causeway→Central, night↔day, low↔medium↔high, and high→low plus route change mid-load ran without JS exceptions |
+| Headless Chrome, notched 844×390 | Safe insets L/R 47, bottom 21 applied; top bar bottom 52, minimap top 56; pause visible; `.nh-gear` right edge inside card; button typography START 12 px/850, secondary 11 px/850, mute 9 px/800, pedals 6–11 px/800–900; no label overlap |
+| Tooling smoke | Temp-copy facade generator with missing helper + unreachable URL exited 0 and wrote all plates with `probe_error` jobs; `generate_realistic_city.py --only asphalt` against an unreachable server preserved all previous manifest entries; `run_comfy.safe_output_name`/`unique_target_name` sanitized traversal names and resolved duplicate basenames |
+
+Worktree note: this worktree has no local `node_modules`; scripts tested against the repository-root installation. `npm ls` run inside the worktree reports the expected unmet-dependency warning, while the root install is clean.
+
+Not re-run in this pass: physical-device gyro/permission/frame-rate/GPU profiling, and native `xcodebuild` (no native config changed; this worktree has no synced `ios/App/App/public`). Remaining earlier items still open: lint configuration (N-7), physical-device gyro validation, and the documented Cantonese/ambience coverage limitation.
+
+### Non-blocking nits from the re-review
+
+- **R2-N1:** Chrome logs `<meta name="apple-mobile-web-app-capable" content="yes">` as deprecated; add `<meta name="mobile-web-app-capable" content="yes">` alongside it (`index.html:8`). Pre-existing, does not affect runtime behavior.
+- **R2-N2:** `tests/world-detail.test.ts` still asserts source strings for `CityWorld`; only `BuildingVariantManager` has runtime lifecycle tests. Live route/disposal/mid-load smoke passed, but a lightweight runtime `CityWorld` test would close the remaining L-7 gap.
+
 ## Pre-fix verification baseline (snapshot a26a709)
 
 | Check | Result |
